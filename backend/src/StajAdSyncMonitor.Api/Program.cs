@@ -1,41 +1,76 @@
+using Asp.Versioning;
+using Scalar.AspNetCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+// -----------------------------------------------------------------------------
+// Services
+// -----------------------------------------------------------------------------
+
+// MVC controllers (for future endpoints under Controllers/)
+builder.Services.AddControllers();
+
+// API versioning: enables URLs like /api/v1/... via URL segment
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+    options.ApiVersionReader = new UrlSegmentApiVersionReader();
+})
+.AddApiExplorer(options =>
+{
+    // Formats the version as "v1", "v2" etc. in generated URLs
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+});
+
+// .NET 10 built-in OpenAPI document generation
 builder.Services.AddOpenApi();
+
+// CORS: allow the frontend dev origin to call the API
+const string DevCorsPolicy = "AllowFrontendDev";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(DevCorsPolicy, policy =>
+    {
+        policy.WithOrigins("http://localhost:5173") // Vite default dev port
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// -----------------------------------------------------------------------------
+// HTTP request pipeline
+// -----------------------------------------------------------------------------
+
 if (app.Environment.IsDevelopment())
 {
+    // Serve OpenAPI spec at /openapi/v1.json
     app.MapOpenApi();
+
+    // Serve Scalar UI at /scalar/v1 (modern alternative to Swagger UI)
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
+app.UseCors(DevCorsPolicy);
+app.UseAuthorization();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+// -----------------------------------------------------------------------------
+// Endpoints
+// -----------------------------------------------------------------------------
 
-app.MapGet("/weatherforecast", () =>
+// Health check endpoint - confirms the API is up and reachable
+app.MapGet("/api/v1/health", () => new
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    status = "ok",
+    timestamp = DateTime.UtcNow,
+    service = "StajAdSyncMonitor.Api"
+});
+
+app.MapControllers();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
