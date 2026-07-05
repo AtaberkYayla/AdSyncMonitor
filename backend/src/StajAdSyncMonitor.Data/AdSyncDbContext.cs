@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using StajAdSyncMonitor.Data.Models;
+using StajAdSyncMonitor.Data.Entities;
 
 namespace StajAdSyncMonitor.Data;
 

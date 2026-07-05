@@ -1,4 +1,4 @@
-namespace StajAdSyncMonitor.Data.Models;
+namespace StajAdSyncMonitor.Data.Entities;
 
 public class ADUser
 {

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using StajAdSyncMonitor.Data.Models;
+using StajAdSyncMonitor.Data.Entities;
 
 namespace StajAdSyncMonitor.Data.Configurations;
 
