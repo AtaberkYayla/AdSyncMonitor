@@ -2,6 +2,7 @@ using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using StajAdSyncMonitor.Data;
+using StajAdSyncMonitor.Data.Repositories;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 // -----------------------------------------------------------------------------
 builder.Services.AddDbContext<AdSyncDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("AdSyncDb")));
+builder.Services.AddScoped<IADUserRepository, ADUserRepository>();
 // MVC controllers (for future endpoints under Controllers/)
 builder.Services.AddControllers();
 
