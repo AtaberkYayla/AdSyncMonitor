@@ -6,7 +6,7 @@ For contribution guidelines (coding standards, git flow, PR rules), see **[CONTR
 
 ---
 
-##  Table of Contents
+## Table of Contents
 
 1. [Vision](#1-vision)
 2. [Milestones](#2-milestones)
@@ -35,7 +35,8 @@ Currently, records landing in the `ADUser` table (new employee = Insert, departi
 
 The project progresses **milestone by milestone**. At the end of each milestone, we demo to the Technical Lead (Özgür Demirtaş), gather feedback, then move to the next milestone. Dates are flexible — completion time depends on current load and the learning curve.
 
-###  M0 — Setup and Scaffolding
+### M0 — Setup and Scaffolding ✅ COMPLETE
+
 **Goal:** Everyone starts with a running, "hello world"-level scaffold.
 
 **Scope:**
@@ -47,11 +48,11 @@ The project progresses **milestone by milestone**. At the end of each milestone,
 - [x] Frontend Vite project + React Query + Axios setup
 - [x] Hello world test: backend running + frontend able to ping backend
 
-**Deliverable:** Backend running via `dotnet run`, frontend running via `npm run dev`. Scalar UI accessible at `/scalar/v1`.
+**Deliverable:** ✅ Backend running via `dotnet run`, frontend running via `npm run dev`. Scalar UI accessible at `/scalar/v1`.
 
 ---
 
-###  M1 — Backend Read-Only (Status = New) - COMPLETE
+### M1 — Backend Read-Only (Status = New) ✅ COMPLETE
 
 **Goal:** An API endpoint that lists pending AD records with `Status = New` filtered.
 
@@ -67,82 +68,109 @@ The project progresses **milestone by milestone**. At the end of each milestone,
 
 **Deliverable:** ✅ Scalar UI confirms `/api/v1/adusers` returns `New` records with working filters, sorting, and pagination.
 
-**Note:** Name/SurName "contains" filters (requested by Özgür Bey after this milestone was scoped) were not part of M1's original backend scope. These are added as part of M2 below.
+**Note:** This endpoint was further extended during M2 (Name/SurName filters, a general multi-field search, and additional sort fields). See M2 below and ADR-011/ADR-012.
 
 ---
 
-###  M2 — Frontend Read-Only (Status = New)
+### M2 — Frontend Read-Only (Status = New) 🔄 IN PROGRESS
 
 **Goal:** A table UI where the user can filter and paginate.
 
-**Scope:**
-- API client (`api/adusers.js`)
-- Custom hooks: `useAdUsers` (classic pagination) + `useAdUsersInfinite` (infinite scroll)
-- Main page: `pages/ADUsersPage.jsx`
-- `ADUserTable` component (columns: CreateTime, ActionType, EmployeeNumber, Manager, Status, etc.)
-- Filter bar components:
-  - `DateRangeFilter` — last 1 month, last 3 months, calendar picker
-  - `SelectFilter` — dropdown for ActionType (I/D/M)
-- `PaginationControls` — classic pagination buttons
-- `PaginationModeToggle` — user can switch between classic / infinite scroll
-- Total result count indicator (above the table: "N records found")
+**Status as of 2026-07-06:**
+- **Filtering & Sorting axis (Yağmur):** ✅ Complete, backend + frontend
+- **Display & Pagination axis (Can):** ✅ Built independently, pending review/merge
+- **Merge:** 🔄 Both axes pushed to separate branches; team has agreed to merge and resolve conflicts together to reach one final UI (see "Together" in §4)
 
-**Deliverable:** User can change filters, change pages, and switch between two pagination modes.
+**Backend scope (extends M1's endpoint):**
+- [x] `Name` and `SurName` "contains" filters added to `ADUserQueryParameters` / `ADUserRepository`
+- [x] General `Search` parameter added — matches across Name, SurName, City, Office, Company, Department, Title, Manager, DisplayName (**deviation from original plan**, see ADR-011)
+- [x] Sort field allowlist extended beyond CreateTime/EmployeeNumber to include Name, SurName, Status, City, Department, Title, Company, Office, Manager (**deviation from original plan**, see ADR-012)
+- [x] `Status` sort uses a custom workflow-order rank (New → Completed → Error) instead of alphabetical
+
+**Frontend scope — Filtering & Sorting axis (Yağmur), step by step:**
+1. [x] `api/adusers.js` — Axios wrapper for `GET /api/v1/adusers`
+2. [x] `DateRangeFilter` component — presets: last 1 day / 1 week / 1 month / 3 months / 6 months / 1 year / all time, plus custom date-only pickers; clicking a preset searches immediately (no need to press Search)
+3. [x] `SelectFilter` component — reusable dropdown, used for both ActionType and Sort field
+4. [x] `TextFilter` component — reusable text input with optional regex validation (used for Name/SurName with a letters-only pattern; general Search field has no pattern restriction)
+5. [x] `FilterBar` component — combines a prominent general Search bar (top) with Name/SurName/ActionType/DateRange/Sort controls (below, separated by a divider)
+6. [x] Search applies on button click **or** Enter key (form submit), not on every keystroke, per Özgür Bey's requirement
+7. [x] Sort by field + direction controls added (direction label adapts per field: "New → Old" for CreateTime, "A → Z" for text fields, workflow order for Status)
+8. [x] Default view: last 1 day, sorted by `CreateTime DESC`
+9. [x] `ResultsPreviewTable` — a temporary results table built to visually verify filters during development (formatted dates, colored ActionType badges, "undefined" cleanup). **This overlaps with Can's Display axis work** — see merge note below.
+
+**Frontend scope — Display & Pagination axis (Can):**
+- [x] `ADUserTable` component — built independently, not yet reviewed together
+- [ ] `useAdUsers` hook (classic pagination via React Query) — status to confirm with Can
+- [ ] `useAdUsersInfinite` hook (infinite scroll) — status to confirm with Can
+- [ ] `PaginationControls` component — status to confirm with Can
+- [ ] `PaginationModeToggle` — status to confirm with Can
+- [ ] Dynamic page size (fit to screen, max 30) — status to confirm with Can
+
+**Process note:** Because both developers worked on filtering/display somewhat in parallel, there are now two overlapping table implementations (Yağmur's `ResultsPreviewTable`, Can's `ADUserTable`). The team has agreed **not** to discard either version unilaterally — both branches (`feature/adusers-filtering-frontend`, `feature/adusers-display-frontend`) will be merged together, conflicts resolved jointly, and the final `ADUserTable` will combine the better parts of both (Can's data-fetching/pagination logic + Yağmur's formatting/styling). **Lesson for future milestones:** agree on shared component ownership *before* starting parallel work, not after.
+
+**Deliverable (target):** User can filter (general search, Name, SurName, ActionType, CreateTime range), sort by any of the extended fields, and switch between classic/infinite pagination — all against live `New` records, in one unified table.
 
 ---
 
-###  M3 — Status Filter Extension (Completed)
+### M3 — Status Filter Extension (Completed)
+
+> **Provisional breakdown** — not yet started. Steps below are a first draft; will be refined with Özgür Bey when this milestone begins, following the same step-by-step format used for M2.
 
 **Goal:** Support `Status = Completed` records.
 
 **Scope:**
-- Backend: `Status` parameter added to the query (`?status=New` or `?status=Completed`)
-- Frontend: Status dropdown in `SelectFilter` (New / Completed / All)
-- Default filter: `New` (user can change via dropdown)
+1. Backend: confirm `Status` is already accepted as a query parameter (it exists as a DB column; verify whether `ADUserQueryParameters` needs an explicit `Status` field or whether the hardcoded `Status == "New"` filter in `ADUserRepository` needs to become parameterized)
+2. Backend: default to `Status = New` if no status is specified, to preserve current behavior
+3. Frontend: add a `Status` option to `SelectFilter` (New / Completed / All)
+4. Frontend: wire the Status dropdown into `FilterBar`'s compiled filters
+5. Verify: switching to "Completed" or "All" returns the expected records via the existing table
 
 **Deliverable:** User can view Completed or All records if they choose.
 
 ---
 
-###  M4 — Polish and Tests
+### M4 — Polish and Tests
+
+> **Provisional breakdown** — not yet started.
 
 **Goal:** Polish the UI and add a safety net of tests.
 
 **Scope:**
-- Frontend:
-  - Loading state (skeleton or spinner)
-  - Error state (with retry button — for HTTP / network errors, not the `Error` status)
-  - Empty state (when no results are found)
-  - Responsive design (mobile / tablet)
-  - Accessibility (aria-label, keyboard nav)
-- Backend unit tests (repository level)
-- Frontend smoke tests (optional if time permits)
+1. Frontend: loading state (skeleton or spinner) during API calls
+2. Frontend: error state with retry button (for HTTP/network errors — not the `Error` status value)
+3. Frontend: empty state when no results are found (already partially covered by `ResultsPreviewTable`'s "No records match" message — revisit once merged with Can's table)
+4. Frontend: responsive design pass (mobile/tablet breakpoints)
+5. Frontend: accessibility pass (aria-labels, keyboard navigation)
+6. Backend: unit tests at the repository level (xUnit + Moq, target ≥70% coverage per original setup)
+7. Frontend: smoke tests (optional, only if time permits)
 
 **Deliverable:** Smooth UX, controlled HTTP error handling, tests providing a safety net.
 
 ---
 
-###  M5 — Azure Deploy
+### M5 — Azure Deploy
+
+> **Provisional breakdown** — not yet started.
 
 **Goal:** Application runs on Azure.
 
 **Scope:**
-- Backend → Azure App Service
-- Frontend → Azure Static Web Apps (or App Service)
-- Database → Azure SQL Database (optional — instead of local SQL Express in production)
-- Connection strings moved to Azure Configuration
-- HTTPS enforcement, CORS whitelist
-- Azure DevOps Pipeline (CI/CD)
+1. Backend → Azure App Service
+2. Frontend → Azure Static Web Apps (or App Service)
+3. Database → Azure SQL Database (optional — instead of local SQL Express in production)
+4. Move connection strings to Azure Configuration (App Settings / Key Vault)
+5. Enforce HTTPS, configure CORS whitelist for production origin
+6. Set up Azure DevOps Pipeline (CI/CD)
 
 **Deliverable:** A test environment URL accessible to the team.
 
 ---
 
-###  M6 (Conditional) — Error Status Support
+### M6 (Conditional) — Error Status Support
 
 **Goal:** Extend status filtering to include `Error` records.
 
-** This milestone is conditional.** It will be implemented near the end of the project **only if**:
+**This milestone is conditional.** It will be implemented near the end of the project **only if**:
 - All previous milestones (M0–M5) are complete
 - No blocking issues remain
 - There is time before the project deadline
@@ -150,9 +178,9 @@ The project progresses **milestone by milestone**. At the end of each milestone,
 If any of these conditions are not met, this milestone is deferred as future work.
 
 **Scope (if activated):**
-- Backend: verify `Status = Error` is supported in the query
-- Frontend: add `Error` option to the Status dropdown (New / Completed / Error / All)
-- Optional: highlight Error rows visually (e.g., red badge)
+1. Backend: verify `Status = Error` is supported in the query
+2. Frontend: add `Error` option to the Status dropdown (New / Completed / Error / All)
+3. Optional: highlight Error rows visually (e.g., red badge)
 
 **Deliverable:** Complete status filter coverage across all three states (New, Completed, Error).
 
@@ -170,6 +198,10 @@ Each developer takes ownership of certain features across both **backend and fro
 - **Independence:** Each person can deploy their own feature end-to-end.
 - **Merge risk:** Since features are logically separated, they touch different files — conflicts are minimized.
 
+### Lesson learned during M2
+
+Despite the vertical split, both developers ended up building overlapping table/display components in parallel, because the boundary between "filtering result preview" and "the real display table" wasn't agreed on upfront. **Going forward:** before starting parallel work on a milestone, explicitly confirm who owns which *component files*, not just which *axis* — this prevents duplicate work discovered only at merge time.
+
 ### Shared / Common Areas
 
 The following are not split by feature — both developers will touch or affect these:
@@ -179,7 +211,7 @@ The following are not split by feature — both developers will touch or affect 
 - `IADUserRepository` interface
 - Common DTOs (`PagedResult<T>`, `ADUserDto`)
 - Frontend `api/client.js` (Axios instance)
-- Global styling (Tailwind config, main CSS)
+- Global styling (main CSS)
 
 **Rule:** Talk within the team before changing shared files.
 
@@ -187,52 +219,51 @@ The following are not split by feature — both developers will touch or affect 
 
 ## 4. Feature Allocation
 
-> **Status:** M0 and M1 are complete. Below is the detailed, step-by-step
-> breakdown for **M2 — Frontend Read-Only (Status = New)**.
+> **Status:** M0 and M1 are complete. M2 is in progress — Filtering & Sorting axis (Yağmur) is functionally complete; Display & Pagination axis (Can) was built independently and is pending joint review/merge.
 
-###  Yağmur — Filtering & Sorting Axis
+### Yağmur — Filtering & Sorting Axis ✅ Complete
 
-**Backend (small addition to M1 scope):**
-1. Add `Name` and `SurName` (both `string?`, "contains" match) to `ADUserQueryParameters`
-2. Extend `ADUserRepository.GetAsync()` LINQ query with `Contains()` filters for Name/SurName
-3. Verify via Scalar: `/api/v1/adusers?name=xxx&surname=yyy` returns filtered results
+**Backend (extends M1 scope):**
+1. [x] Added `Name` and `SurName` (`string?`, "contains" match) to `ADUserQueryParameters`
+2. [x] Extended `ADUserRepository.GetAsync()` LINQ query with `Contains()` filters for Name/SurName
+3. [x] Added a general `Search` parameter matching across 9 fields (Name, SurName, City, Office, Company, Department, Title, Manager, DisplayName)
+4. [x] Extended the sort field allowlist (Name, SurName, Status, City, Department, Title, Company, Office, Manager) with a custom workflow-order rule for Status
+5. [x] Verified all of the above via Scalar
 
-**Frontend — step by step:**
-1. Create `api/adusers.js` — Axios wrapper function that calls `GET /api/v1/adusers` with query params (shared file, coordinate with Can before first commit)
-2. Build `DateRangeFilter` component:
-   - Preset buttons: last 1 day / last 1 week / last 1 month
-   - Custom calendar picker (from/to)
-3. Build `SelectFilter` component:
-   - `ActionType` dropdown (UI shows Insert/Delete/Modify, sends I/D/M to backend)
-4. Add `Name` and `SurName` text inputs (plain text fields, "contains" semantics — no dropdown needed)
-5. Add a `Search` button that applies all filters at once (per Özgür Bey's requirement — filters should not auto-apply on every keystroke)
-6. Implement filter state management (local component state is enough for M2; defer URL query param sync unless time allows)
-7. Add clickable sorting on table column headers (`CreateTime`, `EmployeeNumber`) — coordinate with Can since headers live inside his `ADUserTable` component
-8. Set default view: last 1 day, sorted by `CreateTime DESC`
+**Frontend:**
+1. [x] `api/adusers.js`
+2. [x] `DateRangeFilter` — 7 presets + custom date pickers, immediate search on preset click
+3. [x] `SelectFilter` — reusable, used for ActionType and Sort field
+4. [x] `TextFilter` — reusable, regex-validated for Name/SurName, unrestricted for general Search
+5. [x] `FilterBar` — general search bar (prominent, top) + advanced filters (Name, SurName, ActionType, DateRange, Sort) below a divider
+6. [x] Search-on-submit behavior (button click or Enter), no auto-apply per keystroke
+7. [x] Default view: last 1 day, sorted `CreateTime DESC`
+8. [x] Temporary `ResultsPreviewTable` for testing (to be reconciled with Can's `ADUserTable`, see below)
 
-###  Can — Data Display & Pagination Axis
+### Can — Data Display & Pagination Axis 🔄 Built, pending joint review
 
 **Backend:** none needed — pagination logic already complete in M1.
 
-**Frontend — step by step:**
-1. Build `ADUserTable` component:
-   - Columns: CreateTime, ActionType, EmployeeNumber, Manager, Status (per Özgür Bey's list)
-   - `Id` column hidden (not rendered)
-   - ActionType displayed as Insert/Delete/Modify (map from I/D/M)
-2. Build `useAdUsers` hook — classic pagination via React Query (`useQuery`, refetch on page change)
-3. Build `useAdUsersInfinite` hook — infinite scroll via `useInfiniteQuery` + `IntersectionObserver`
-4. Build `PaginationControls` component (prev / next / page number buttons) — used in classic mode
-5. Build `PaginationModeToggle` — lets user switch classic ↔ infinite scroll
-6. Implement dynamic page size: default = number of rows that fit the screen, max 30 (per Özgür Bey's requirement)
-7. Add total result count indicator above the table ("N records found")
+**Frontend:**
+1. [x] `ADUserTable` component — built independently
+2. [ ] `useAdUsers` hook (classic pagination) — status to confirm
+3. [ ] `useAdUsersInfinite` hook (infinite scroll) — status to confirm
+4. [ ] `PaginationControls` — status to confirm
+5. [ ] `PaginationModeToggle` — status to confirm
+6. [ ] Dynamic page size (fit to screen, max 30) — status to confirm
+7. [ ] Total result count indicator — status to confirm (currently shown ad-hoc in `ADUsersPage`)
 
-###  Together
+### Together — Merge Plan (current step)
 
-1. Assemble `pages/ADUsersPage.jsx` — combines filter bar (Yağmur) + table + pagination (Can)
-2. Agree on the shape of `api/adusers.js` before either person builds on top of it
-3. Confirm default view behavior end-to-end: last 1 day, `CreateTime DESC`, page size fit-to-screen (max 30)
+1. [x] Yağmur pushed filtering/sorting work to `feature/adusers-filtering-frontend`
+2. [x] Can pushed display/table work to `feature/adusers-display-frontend`
+3. [ ] Merge the two branches, resolve conflicts jointly (both present), decide component-by-component which version (or combination) becomes final — priority: keep Can's data-fetching/pagination logic, keep Yağmur's formatting/styling where it overlaps
+4. [ ] Assemble the final `pages/ADUsersPage.jsx` combining `FilterBar` + the agreed-upon `ADUserTable`
+5. [ ] Confirm default view behavior end-to-end: last 1 day, `CreateTime DESC`, page size fit-to-screen (max 30)
+6. [ ] Open one PR from the merged branch into `dev`
 
-**Deliverable:** User can filter (Name, SurName, ActionType, CreateTime range), sort by column, and switch between classic/infinite pagination — all against live `New` records.
+**Deliverable (target):** User can filter (general search, Name, SurName, ActionType, CreateTime range), sort by any supported column, and switch between classic/infinite pagination — all against live `New` records, in one unified, reviewed table.
+
 ---
 
 ## 5. Architecture Decision Records (ADRs)
@@ -279,8 +310,16 @@ Implement `Status = New` first, then `Completed`. `Error` is implemented only ne
 API documentation is served via .NET 10's built-in `Microsoft.AspNetCore.OpenApi` package for schema generation, and `Scalar.AspNetCore` for the UI.
 **Reason:** Swashbuckle had version conflicts with .NET 10 preview during setup (Microsoft.OpenApi 3.x breaking changes). The built-in OpenAPI package is officially maintained by the .NET team and is the future-proof choice. Scalar is a modern, well-maintained UI alternative to Swagger UI. Endpoints: `/openapi/v1.json` (raw spec) and `/scalar/v1` (UI).
 
+### ADR-011: General Multi-Field Search Parameter
+In addition to the planned Name/SurName filters, a `Search` query parameter was added that matches (OR logic) across Name, SurName, City, Office, Company, Department, Title, Manager, and DisplayName.
+**Reason:** During M2 frontend testing, a single "search everything" field was found more user-friendly than requiring the operator to know which specific field a term belongs to (e.g., searching a city name without knowing it's a "City" filter). This was not in the original M1/M2 scope as defined with Özgür Bey — added based on usability testing during development. **Should be confirmed with Özgür Bey** at the next demo.
+
+### ADR-012: Extended Sortable Fields (beyond CreateTime/EmployeeNumber)
+The sort field allowlist was extended to include Name, SurName, Status, City, Department, Title, Company, and Office/Manager. Status sorting uses a custom workflow-order rank (New → Completed → Error) rather than alphabetical order.
+**Reason:** Once more columns became visible in the results table, restricting sorting to only two fields felt arbitrary. Extending the allowlist was low-cost (same LINQ pattern, just more `switch` cases) and gives the operator more flexibility. **Not in original M1/M2 scope** — flagged here for visibility, and should be confirmed with Özgür Bey that this extra flexibility is desired (vs. keeping the UI simpler with fewer sort options).
+
 ---
 
-##  Updating the ADR Log
+## Updating the ADR Log
 
 When a new architecture decision is made (a new library is adopted, a pattern changes, etc.), add a new ADR to the [Architecture Decision Records](#5-architecture-decision-records-adrs) section of this roadmap. **Keep the decision log up to date** — it is the key to project comprehensibility.
