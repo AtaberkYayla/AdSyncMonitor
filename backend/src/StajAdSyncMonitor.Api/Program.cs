@@ -1,12 +1,18 @@
 using Asp.Versioning;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using StajAdSyncMonitor.Data;
+using StajAdSyncMonitor.Data.Repositories;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // -----------------------------------------------------------------------------
 // Services
 // -----------------------------------------------------------------------------
-
+builder.Services.AddDbContext<AdSyncDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("AdSyncDb")));
+builder.Services.AddScoped<IADUserRepository, ADUserRepository>();
 // MVC controllers (for future endpoints under Controllers/)
 builder.Services.AddControllers();
 
@@ -24,6 +30,7 @@ builder.Services.AddApiVersioning(options =>
     options.GroupNameFormat = "'v'VVV";
     options.SubstituteApiVersionInUrl = true;
 });
+
 
 // .NET 10 built-in OpenAPI document generation
 builder.Services.AddOpenApi();
@@ -58,6 +65,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors(DevCorsPolicy);
 app.UseAuthorization();
+
 
 // -----------------------------------------------------------------------------
 // Endpoints
