@@ -43,9 +43,9 @@ The project progresses **milestone by milestone**. At the end of each milestone,
 - [x] SQL Server Express + AdSync database + sample data
 - [x] Backend solution + 3 projects (Api, Data, Tests)
 - [x] NuGet packages (EF Core, versioning, OpenAPI + Scalar, xUnit, Moq)
-- [ ] `Program.cs` configuration (DI, versioning, CORS, OpenAPI/Scalar)
-- [ ] Frontend Vite project + React Query + Axios setup
-- [ ] Hello world test: backend running + frontend able to ping backend
+- [x] `Program.cs` configuration (DI, versioning, CORS, OpenAPI/Scalar)
+- [x] Frontend Vite project + React Query + Axios setup
+- [x] Hello world test: backend running + frontend able to ping backend
 
 **Deliverable:** Backend running via `dotnet run`, frontend running via `npm run dev`. Scalar UI accessible at `/scalar/v1`.
 
