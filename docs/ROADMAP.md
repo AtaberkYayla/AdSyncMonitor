@@ -51,21 +51,23 @@ The project progresses **milestone by milestone**. At the end of each milestone,
 
 ---
 
-###  M1 — Backend Read-Only (Status = New)
+###  M1 — Backend Read-Only (Status = New) - COMPLETE
 
 **Goal:** An API endpoint that lists pending AD records with `Status = New` filtered.
 
 **Scope:**
-- Create `ADUser` entity and `AdSyncDbContext`
-- Repository pattern (`IADUserRepository`, `ADUserRepository`)
-- DTOs (`ADUserDto`, `ADUserQueryParameters`, `PagedResult<T>`)
-- `GET /api/v1/adusers` endpoint:
-  - Filtering: `CreateTime` range, `ActionType` (I/D/M)
-  - Sorting: `CreateTime` (asc/desc), `EmployeeNumber`
-  - Pagination: `page`, `pageSize` (backend always returns a paged response)
-- Endpoint verified via Scalar UI
+- [x] `ADUser` entity and `AdSyncDbContext`
+- [x] Repository pattern (`IADUserRepository`, `ADUserRepository`)
+- [x] DTOs (`ADUserDto`, `ADUserQueryParameters`, `PagedResult<T>`)
+- [x] `GET /api/v1/adusers` endpoint:
+  - [x] Filtering: `CreateTime` range, `ActionType` (I/D/M)
+  - [x] Sorting: `CreateTime` (asc/desc), `EmployeeNumber`
+  - [x] Pagination: `page`, `pageSize` (backend always returns a paged response)
+- [x] Endpoint verified via Scalar UI (Swagger replaced per ADR-010)
 
-**Deliverable:** Scalar UI endpoint returns `New` records from the 7 sample rows.
+**Deliverable:** ✅ Scalar UI confirms `/api/v1/adusers` returns `New` records with working filters, sorting, and pagination.
+
+**Note:** Name/SurName "contains" filters (requested by Özgür Bey after this milestone was scoped) were not part of M1's original backend scope. These are added as part of M2 below.
 
 ---
 
@@ -185,45 +187,52 @@ The following are not split by feature — both developers will touch or affect 
 
 ## 4. Feature Allocation
 
-> **Note:** This allocation is a **suggestion**. Yağmur and Can may sit down and revise it.
+> **Status:** M0 and M1 are complete. Below is the detailed, step-by-step
+> breakdown for **M2 — Frontend Read-Only (Status = New)**.
 
 ###  Yağmur — Filtering & Sorting Axis
 
-**Backend:**
-- `ADUserQueryParameters` DTO
-- LINQ-based filter builder (CreateTime range, ActionType, Status)
-- Sorting logic (sort direction, sort field validation)
-- Filter/sort repository methods
+**Backend (small addition to M1 scope):**
+1. Add `Name` and `SurName` (both `string?`, "contains" match) to `ADUserQueryParameters`
+2. Extend `ADUserRepository.GetAsync()` LINQ query with `Contains()` filters for Name/SurName
+3. Verify via Scalar: `/api/v1/adusers?name=xxx&surname=yyy` returns filtered results
 
-**Frontend:**
-- `DateRangeFilter` component (preset buttons + calendar)
-- `SelectFilter` component (dropdowns for ActionType, Status)
-- URL query param reflection of filter state (optional but recommended)
-- Clickable behavior on table headers for sorting
+**Frontend — step by step:**
+1. Create `api/adusers.js` — Axios wrapper function that calls `GET /api/v1/adusers` with query params (shared file, coordinate with Can before first commit)
+2. Build `DateRangeFilter` component:
+   - Preset buttons: last 1 day / last 1 week / last 1 month
+   - Custom calendar picker (from/to)
+3. Build `SelectFilter` component:
+   - `ActionType` dropdown (UI shows Insert/Delete/Modify, sends I/D/M to backend)
+4. Add `Name` and `SurName` text inputs (plain text fields, "contains" semantics — no dropdown needed)
+5. Add a `Search` button that applies all filters at once (per Özgür Bey's requirement — filters should not auto-apply on every keystroke)
+6. Implement filter state management (local component state is enough for M2; defer URL query param sync unless time allows)
+7. Add clickable sorting on table column headers (`CreateTime`, `EmployeeNumber`) — coordinate with Can since headers live inside his `ADUserTable` component
+8. Set default view: last 1 day, sorted by `CreateTime DESC`
 
 ###  Can — Data Display & Pagination Axis
 
-**Backend:**
-- `PagedResult<T>` DTO
-- Pagination logic in repository (`Skip`/`Take`)
-- Efficient total count calculation
+**Backend:** none needed — pagination logic already complete in M1.
 
-**Frontend:**
-- Main `ADUserTable` component
-- `PaginationControls` (classic buttons: prev, next, page numbers)
-- Infinite scroll implementation (`useInfiniteQuery` + IntersectionObserver)
-- `PaginationModeToggle` — user selectable
-- Total result indicator ("N records found")
-- Cell formatting (undefined cleanup, date formatting, action type badge)
+**Frontend — step by step:**
+1. Build `ADUserTable` component:
+   - Columns: CreateTime, ActionType, EmployeeNumber, Manager, Status (per Özgür Bey's list)
+   - `Id` column hidden (not rendered)
+   - ActionType displayed as Insert/Delete/Modify (map from I/D/M)
+2. Build `useAdUsers` hook — classic pagination via React Query (`useQuery`, refetch on page change)
+3. Build `useAdUsersInfinite` hook — infinite scroll via `useInfiniteQuery` + `IntersectionObserver`
+4. Build `PaginationControls` component (prev / next / page number buttons) — used in classic mode
+5. Build `PaginationModeToggle` — lets user switch classic ↔ infinite scroll
+6. Implement dynamic page size: default = number of rows that fit the screen, max 30 (per Özgür Bey's requirement)
+7. Add total result count indicator above the table ("N records found")
 
-### 👥 Together
+###  Together
 
-- `Program.cs` configuration (finalized together at end of M0)
-- Entity, DbContext, Repository interface (agreed together in M1)
-- Main route and layout (together in M2)
-- Polish work in M4 (together)
-- M5 Azure deployment (together)
+1. Assemble `pages/ADUsersPage.jsx` — combines filter bar (Yağmur) + table + pagination (Can)
+2. Agree on the shape of `api/adusers.js` before either person builds on top of it
+3. Confirm default view behavior end-to-end: last 1 day, `CreateTime DESC`, page size fit-to-screen (max 30)
 
+**Deliverable:** User can filter (Name, SurName, ActionType, CreateTime range), sort by column, and switch between classic/infinite pagination — all against live `New` records.
 ---
 
 ## 5. Architecture Decision Records (ADRs)
