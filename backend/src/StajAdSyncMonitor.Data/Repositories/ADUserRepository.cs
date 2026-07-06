@@ -40,6 +40,16 @@ public class ADUserRepository : IADUserRepository
             query = query.Where(u => u.ActionType == queryParams.ActionType);
         }
 
+        if (!string.IsNullOrWhiteSpace(queryParams.Name))
+        {
+            query = query.Where(u => u.Name.Contains(queryParams.Name));
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryParams.SurName))
+        {
+            query = query.Where(u => u.SurName.Contains(queryParams.SurName));
+        }
+
         var sortBy = AllowedSortFields.Contains(queryParams.SortBy ?? string.Empty)
             ? queryParams.SortBy!
             : "CreateTime";
