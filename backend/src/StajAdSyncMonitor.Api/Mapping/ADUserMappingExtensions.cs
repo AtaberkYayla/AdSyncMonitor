@@ -11,18 +11,29 @@ public static class ADUserMappingExtensions
         {
             Id = entity.Id,
             Name = Clean(entity.Name),
+            SecondName = Clean(entity.SecondName),
+            NameTercih = Clean(entity.NameTercih),
             SurName = Clean(entity.SurName),
-            DisplayName = Clean(entity.DisplayName),
-            Department = Clean(entity.Department),
-            Title = Clean(entity.Title),
+            SecondSurName = Clean(entity.SecondSurName),
+            SurNameTercih = Clean(entity.SurNameTercih),
+            City = Clean(entity.City),
             Office = Clean(entity.Office),
             Company = Clean(entity.Company),
+            Department = Clean(entity.Department),
+            State = Clean(entity.State),
+            Title = Clean(entity.Title),
+            MobilePhone = Clean(entity.MobilePhone),
             EmployeeNumber = Clean(entity.EmployeeNumber),
+            ManagerEmployeeNumber = Clean(entity.ManagerEmployeeNumber),
+            Country = Clean(entity.Country),
             Manager = Clean(entity.Manager),
-            ActionType = entity.ActionType,
-            Status = entity.Status,
             CreateTime = entity.CreateTime,
-            UpdateTime = entity.UpdateTime
+            UpdateTime = entity.UpdateTime,
+            Status = entity.Status,
+            ActionType = entity.ActionType,
+            DisplayName = Clean(entity.DisplayName),
+            ReferenceGuid = Clean(entity.ReferenceGuid),
+            TermDate = Clean(entity.TermDate)
         };
     }
 
