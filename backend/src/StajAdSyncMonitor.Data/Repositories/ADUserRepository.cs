@@ -27,7 +27,7 @@ public class ADUserRepository : IADUserRepository
     {
         var query = _db.ADUsers.AsNoTracking().AsQueryable();
 
-        query = query.Where(u => u.Status == "New");
+        //query = query.Where(u => u.Status == "New");
 
         if (queryParams.CreateTimeFrom.HasValue)
         {

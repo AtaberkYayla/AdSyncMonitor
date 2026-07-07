@@ -1,24 +1,17 @@
-import { apiClient } from "./client";
+import apiClient from "./client";
 
 /**
- * @typedef {Object} ADUserQueryParams
- * @property {string} [name]
- * @property {string} [surName]
- * @property {string} [actionType] - "I" | "D" | "M"
- * @property {string} [createTimeFrom] - ISO date string
- * @property {string} [createTimeTo] - ISO date string
- * @property {string} [sortBy] - "CreateTime" | "EmployeeNumber"
- * @property {string} [sortDirection] - "asc" | "desc"
- * @property {number} [page]
- * @property {number} [pageSize]
+ * @param {object} params
+ * @param {string} [params.createTimeFrom] - ISO date string
+ * @param {string} [params.createTimeTo] - ISO date string
+ * @param {string} [params.actionType] - "I" | "D" | "M"
+ * @param {string} [params.sortBy] - "CreateTime" | "EmployeeNumber"
+ * @param {string} [params.sortDirection] - "asc" | "desc"
+ * @param {number} [params.page]
+ * @param {number} [params.pageSize]
+ * @returns {Promise<{items: object[], page: number, pageSize: number, totalCount: number, totalPages: number}>}
  */
-
-/**
- * Fetches paginated ADUser records from the backend.
- * @param {ADUserQueryParams} params
- * @returns {Promise<Object>} PagedResult<ADUserDto>
- */
-export async function getADUsers(params = {}) {
-  const response = await apiClient.get("/adusers", { params });
-  return response.data;
+export async function getAdUsers(params = {}) {
+  const { data } = await apiClient.get("/adusers", { params });
+  return data;
 }
