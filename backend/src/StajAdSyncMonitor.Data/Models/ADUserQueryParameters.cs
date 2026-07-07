@@ -9,6 +9,7 @@ public class ADUserQueryParameters
     public DateTimeOffset? CreateTimeFrom { get; set; }
     public DateTimeOffset? CreateTimeTo { get; set; }
     public string? ActionType { get; set; }
+    public string? Status { get; set; }
 
     // Sorting
     public string? SortBy { get; set; } = "CreateTime";

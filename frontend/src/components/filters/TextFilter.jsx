@@ -1,6 +1,12 @@
 import { useState } from "react";
 
-export default function TextFilter({ label, value, onChange, pattern, placeholder }) {
+export default function TextFilter({
+  label,
+  value,
+  onChange,
+  pattern,
+  placeholder,
+}) {
   const [error, setError] = useState(null);
 
   function handleChange(e) {
@@ -8,7 +14,7 @@ export default function TextFilter({ label, value, onChange, pattern, placeholde
 
     if (pattern && raw !== "" && !pattern.test(raw)) {
       setError("Only letters, spaces, and hyphens are allowed.");
-      return; // reject the keystroke, don't update value
+      return;
     }
 
     setError(null);

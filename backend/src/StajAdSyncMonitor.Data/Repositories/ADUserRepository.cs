@@ -7,12 +7,12 @@ namespace StajAdSyncMonitor.Data.Repositories;
 public class ADUserRepository : IADUserRepository
 {
 
-   private static readonly HashSet<string> AllowedSortFields =
-    new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> AllowedSortFields =
+     new(StringComparer.OrdinalIgnoreCase)
+     {
         "CreateTime", "EmployeeNumber", "Name", "SurName", "Status",
         "City", "Department", "Title", "Company", "Office", "Manager"
-    };
+     };
 
     private readonly AdSyncDbContext _db;
 
@@ -27,7 +27,12 @@ public class ADUserRepository : IADUserRepository
     {
         var query = _db.ADUsers.AsNoTracking().AsQueryable();
 
-        //query = query.Where(u => u.Status == "New");
+        if (!string.IsNullOrWhiteSpace(queryParams.Status) &&
+    !string.Equals(queryParams.Status, "All", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(u => u.Status == queryParams.Status);
+        }
+
 
         if (queryParams.CreateTimeFrom.HasValue)
         {
@@ -73,44 +78,44 @@ public class ADUserRepository : IADUserRepository
             : "CreateTime";
         var descending = !string.Equals(queryParams.SortDirection, "asc", StringComparison.OrdinalIgnoreCase);
 
-      query = sortBy switch
-{
-    "EmployeeNumber" => descending
-        ? query.OrderByDescending(u => u.EmployeeNumber)
-        : query.OrderBy(u => u.EmployeeNumber),
-    "Name" => descending
-        ? query.OrderByDescending(u => u.Name)
-        : query.OrderBy(u => u.Name),
-    "SurName" => descending
-        ? query.OrderByDescending(u => u.SurName)
-        : query.OrderBy(u => u.SurName),
-    "City" => descending
-        ? query.OrderByDescending(u => u.City)
-        : query.OrderBy(u => u.City),
-    "Department" => descending
-        ? query.OrderByDescending(u => u.Department)
-        : query.OrderBy(u => u.Department),
-    "Title" => descending
-        ? query.OrderByDescending(u => u.Title)
-        : query.OrderBy(u => u.Title),
-    "Company" => descending
-        ? query.OrderByDescending(u => u.Company)
-        : query.OrderBy(u => u.Company),
-    "Office" => descending
-        ? query.OrderByDescending(u => u.Office)
-        : query.OrderBy(u => u.Office),
-    "Manager" => descending
-        ? query.OrderByDescending(u => u.Manager)
-        : query.OrderBy(u => u.Manager),
-    // Status uses a custom process-order rank instead of alphabetical,
-    // so "ascending" means New -> Completed -> Error (workflow order)
-    "Status" => descending
-        ? query.OrderByDescending(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Error" ? 3 : 4)
-        : query.OrderBy(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Error" ? 3 : 4),
-    _ => descending
-        ? query.OrderByDescending(u => u.CreateTime)
-        : query.OrderBy(u => u.CreateTime)
-};
+        query = sortBy switch
+        {
+            "EmployeeNumber" => descending
+                ? query.OrderByDescending(u => u.EmployeeNumber)
+                : query.OrderBy(u => u.EmployeeNumber),
+            "Name" => descending
+                ? query.OrderByDescending(u => u.Name)
+                : query.OrderBy(u => u.Name),
+            "SurName" => descending
+                ? query.OrderByDescending(u => u.SurName)
+                : query.OrderBy(u => u.SurName),
+            "City" => descending
+                ? query.OrderByDescending(u => u.City)
+                : query.OrderBy(u => u.City),
+            "Department" => descending
+                ? query.OrderByDescending(u => u.Department)
+                : query.OrderBy(u => u.Department),
+            "Title" => descending
+                ? query.OrderByDescending(u => u.Title)
+                : query.OrderBy(u => u.Title),
+            "Company" => descending
+                ? query.OrderByDescending(u => u.Company)
+                : query.OrderBy(u => u.Company),
+            "Office" => descending
+                ? query.OrderByDescending(u => u.Office)
+                : query.OrderBy(u => u.Office),
+            "Manager" => descending
+                ? query.OrderByDescending(u => u.Manager)
+                : query.OrderBy(u => u.Manager),
+            // Status uses a custom process-order rank instead of alphabetical,
+            // so "ascending" means New -> Completed -> Error (workflow order)
+            "Status" => descending
+                ? query.OrderByDescending(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Error" ? 3 : 4)
+                : query.OrderBy(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Error" ? 3 : 4),
+            _ => descending
+                ? query.OrderByDescending(u => u.CreateTime)
+                : query.OrderBy(u => u.CreateTime)
+        };
 
         var totalCount = await query.CountAsync(cancellationToken);
 

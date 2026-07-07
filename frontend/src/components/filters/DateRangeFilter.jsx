@@ -50,6 +50,20 @@ function computeRange(preset) {
   return { from: toIsoString(from), to: toIsoString(to) };
 }
 
+function findMatchingPresetKey(value) {
+  if (!value?.from && !value?.to) return "all";
+
+  for (const preset of PRESETS) {
+    if (preset.unit === "all") continue;
+    const range = computeRange(preset);
+    if (range.from === value.from && range.to === value.to) {
+      return preset.key;
+    }
+  }
+
+  return null;
+}
+
 /**
  * @param {Object} props
  * @param {Object} props.value - current { from, to } range
@@ -57,7 +71,9 @@ function computeRange(preset) {
  * @param {(range: Object) => void} [props.onPresetSelect] - called only when a preset button is clicked, with the fresh range (bypasses stale state)
  */
 export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
-  const [activePreset, setActivePreset] = useState("1d");
+  const [activePreset, setActivePreset] = useState(() =>
+    findMatchingPresetKey(value),
+  );
 
   function applyPreset(preset) {
     setActivePreset(preset.key);

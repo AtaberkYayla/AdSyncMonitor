@@ -17,7 +17,7 @@ export default function PaginationControls({ page, totalPages, onPageChange }) {
         disabled={!canGoPrev}
         className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
       >
-        Önceki
+        Previous
       </button>
 
       <div className="flex items-center gap-1">
@@ -50,7 +50,7 @@ export default function PaginationControls({ page, totalPages, onPageChange }) {
         disabled={!canGoNext}
         className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
       >
-        Sonraki
+        Next
       </button>
     </nav>
   );
