@@ -1,29 +1,20 @@
+import PrevNextButtons from "./PrevNextButtons";
+
 /**
- @param {{ page: number, totalPages: number, onPageChange: (page: number) => void }} props
+ * @param {{ page: number, totalPages: number, onPageChange: (page: number) => void }} props
  */
 export default function PaginationControls({ page, totalPages, onPageChange }) {
-  const canGoPrev = page > 1;
-  const canGoNext = page < totalPages;
   const pageNumbers = getVisiblePageNumbers(page, totalPages);
 
   return (
     <nav
-      className="flex items-center justify-between gap-2"
+      className="flex items-center justify-end gap-4"
       aria-label="Pagination"
     >
-      <button
-        type="button"
-        onClick={() => onPageChange(page - 1)}
-        disabled={!canGoPrev}
-        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        Previous
-      </button>
-
       <div className="flex items-center gap-1">
         {pageNumbers.map((num, idx) =>
           num === "…" ? (
-            <span key={`ellipsis-${idx}`} className="px-2 text-slate-400">
+            <span key={`ellipsis-${idx}`} className="px-1.5 text-slate-400">
               …
             </span>
           ) : (
@@ -32,10 +23,10 @@ export default function PaginationControls({ page, totalPages, onPageChange }) {
               type="button"
               onClick={() => onPageChange(num)}
               aria-current={num === page ? "page" : undefined}
-              className={`min-w-[2rem] rounded-md px-2 py-1.5 text-sm font-medium ${
+              className={`min-w-[2.25rem] rounded-md px-2.5 py-1.5 text-sm font-medium ${
                 num === page
                   ? "bg-slate-800 text-white"
-                  : "text-slate-700 hover:bg-slate-100"
+                  : "text-slate-600 hover:bg-slate-100"
               }`}
             >
               {num}
@@ -44,14 +35,11 @@ export default function PaginationControls({ page, totalPages, onPageChange }) {
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onPageChange(page + 1)}
-        disabled={!canGoNext}
-        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        Next
-      </button>
+      <PrevNextButtons
+        page={page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
     </nav>
   );
 }

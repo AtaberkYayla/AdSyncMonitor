@@ -85,8 +85,10 @@ export default function FilterBar({ onSearch, defaultFilters = {} }) {
     };
   }
 
+  // Apply the default filters (all time, CreateTime DESC)
   useEffect(() => {
     onSearch(compileFilters());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleSubmit(e) {
@@ -115,77 +117,83 @@ export default function FilterBar({ onSearch, defaultFilters = {} }) {
   }
 
   return (
-    <form className="filter-bar" onSubmit={handleSubmit}>
-      <div className="filter-bar__global-search">
-        <TextFilter
-          label="Search"
-          value={search}
-          onChange={setSearch}
-          placeholder="Search across all fields..."
+    <form
+      className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3"
+      onSubmit={handleSubmit}
+    >
+      <TextFilter
+        label="Search"
+        variant="search"
+        value={search}
+        onChange={setSearch}
+        placeholder="Search across all fields..."
+      />
+
+      <TextFilter
+        label="Name"
+        value={name}
+        onChange={setName}
+        pattern={NAME_PATTERN}
+      />
+      <TextFilter
+        label="SurName"
+        value={surName}
+        onChange={setSurName}
+        pattern={NAME_PATTERN}
+      />
+
+      <SelectFilter
+        label="Action Type"
+        value={actionType}
+        onChange={setActionType}
+        options={ACTION_TYPE_OPTIONS}
+      />
+      <SelectFilter
+        label="Status"
+        value={status}
+        onChange={setStatus}
+        options={STATUS_OPTIONS}
+      />
+
+      <DateRangeFilter
+        value={dateRange}
+        onChange={setDateRange}
+        onPresetSelect={handleDatePresetSelect}
+      />
+
+      <div className="flex items-center gap-1.5">
+        <SelectFilter
+          label="Sort by"
+          value={sortBy}
+          onChange={(v) => setSortBy(v || "CreateTime")}
+          options={SORT_OPTIONS}
+          allowEmpty={false}
         />
-        <button type="submit" className="filter-bar__search">
+        <select
+          aria-label="Sort direction"
+          value={sortDirection}
+          onChange={(e) => setSortDirection(e.target.value)}
+          className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+        >
+          <option value="desc">{getDirectionLabel(sortBy, "desc")}</option>
+          <option value="asc">{getDirectionLabel(sortBy, "asc")}</option>
+        </select>
+      </div>
+
+      <div className="ml-auto flex items-center gap-2">
+        <button
+          type="submit"
+          className="rounded-full bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900"
+        >
           Search
         </button>
         <button
           type="button"
-          className="filter-bar__reset"
           onClick={handleReset}
+          className="rounded-full border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50"
         >
           Reset filters
         </button>
-      </div>
-
-      <div className="filter-bar__advanced">
-        <TextFilter
-          label="Name"
-          value={name}
-          onChange={setName}
-          pattern={NAME_PATTERN}
-          placeholder="Contains..."
-        />
-        <TextFilter
-          label="SurName"
-          value={surName}
-          onChange={setSurName}
-          pattern={NAME_PATTERN}
-          placeholder="Contains..."
-        />
-        <SelectFilter
-          label="Action Type"
-          value={actionType}
-          onChange={setActionType}
-          options={ACTION_TYPE_OPTIONS}
-        />
-        <SelectFilter
-          label="Status"
-          value={status}
-          onChange={setStatus}
-          options={STATUS_OPTIONS}
-        />
-        <DateRangeFilter
-          value={dateRange}
-          onChange={setDateRange}
-          onPresetSelect={handleDatePresetSelect}
-        />
-        <div className="sort-control">
-          <SelectFilter
-            label="Sort by"
-            value={sortBy}
-            onChange={(v) => setSortBy(v || "CreateTime")}
-            options={SORT_OPTIONS}
-            allowEmpty={false}
-          />
-          <label className="select-filter">
-            Direction
-            <select
-              value={sortDirection}
-              onChange={(e) => setSortDirection(e.target.value)}
-            >
-              <option value="desc">{getDirectionLabel(sortBy, "desc")}</option>
-              <option value="asc">{getDirectionLabel(sortBy, "asc")}</option>
-            </select>
-          </label>
-        </div>
       </div>
     </form>
   );

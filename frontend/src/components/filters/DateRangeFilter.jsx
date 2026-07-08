@@ -93,37 +93,40 @@ export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
   }
 
   return (
-    <div className="date-range-filter">
-      <div className="date-range-filter__presets">
+    <div className="flex flex-wrap items-center gap-2 rounded-full border border-slate-300 bg-white px-2 py-1.5">
+      <div className="flex flex-wrap items-center gap-1">
         {PRESETS.map((preset) => (
           <button
             key={preset.key}
             type="button"
-            className={activePreset === preset.key ? "active" : ""}
             onClick={() => applyPreset(preset)}
+            className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${
+              activePreset === preset.key
+                ? "bg-slate-800 text-white"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
           >
             {preset.label}
           </button>
         ))}
       </div>
 
-      <div className="date-range-filter__custom">
-        <label>
-          From
-          <input
-            type="date"
-            value={toDateInputValue(value?.from)}
-            onChange={(e) => handleCustomChange("from", e.target.value)}
-          />
-        </label>
-        <label>
-          To
-          <input
-            type="date"
-            value={toDateInputValue(value?.to)}
-            onChange={(e) => handleCustomChange("to", e.target.value)}
-          />
-        </label>
+      <div className="flex items-center gap-1.5 border-l border-slate-200 pl-2">
+        <input
+          type="date"
+          aria-label="From date"
+          value={toDateInputValue(value?.from)}
+          onChange={(e) => handleCustomChange("from", e.target.value)}
+          className="rounded-md border border-slate-200 px-1.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400"
+        />
+        <span className="text-xs text-slate-400">–</span>
+        <input
+          type="date"
+          aria-label="To date"
+          value={toDateInputValue(value?.to)}
+          onChange={(e) => handleCustomChange("to", e.target.value)}
+          className="rounded-md border border-slate-200 px-1.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400"
+        />
       </div>
     </div>
   );

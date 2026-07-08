@@ -4,9 +4,11 @@ import { useAdUsers } from "../hooks/useAdUsers";
 import ADUserTable from "../components/ADUserTable/ADUserTable";
 import FilterBar from "../components/filters/FilterBar";
 import PaginationControls from "../components/Pagination/PaginationControls";
+import PrevNextButtons from "../components/Pagination/PrevNextButtons";
+import PageSizeSelector from "../components/Pagination/PageSizeSelector";
 import ResultCount from "../components/Pagination/ResultCount";
 
-const PAGE_SIZE = 30;
+const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_SORT_BY = "CreateTime";
 const DEFAULT_SORT_DIRECTION = "desc";
 
@@ -24,7 +26,7 @@ function buildFilterQueryParams(searchParams) {
   };
 }
 
-function buildSearchParams(filters) {
+function buildSearchParams(filters, pageSize) {
   const params = new URLSearchParams();
 
   if (filters.search) params.set("search", filters.search);
@@ -37,6 +39,7 @@ function buildSearchParams(filters) {
   if (filters.createTimeTo) params.set("createTimeTo", filters.createTimeTo);
   params.set("sortBy", filters.sortBy ?? DEFAULT_SORT_BY);
   params.set("sortDirection", filters.sortDirection ?? DEFAULT_SORT_DIRECTION);
+  params.set("pageSize", String(pageSize ?? DEFAULT_PAGE_SIZE));
 
   return params;
 }
@@ -47,6 +50,8 @@ export default function ADUsersPage() {
   const navigate = useNavigate();
 
   const page = Number.parseInt(pageParam, 10) || 1;
+  const pageSize =
+    Number.parseInt(searchParams.get("pageSize"), 10) || DEFAULT_PAGE_SIZE;
 
   const defaultFilters = useMemo(
     () => buildFilterQueryParams(searchParams),
@@ -57,15 +62,15 @@ export default function ADUsersPage() {
     () => ({
       ...defaultFilters,
       page,
-      pageSize: PAGE_SIZE,
+      pageSize,
     }),
-    [defaultFilters, page],
+    [defaultFilters, page, pageSize],
   );
 
   const query = useAdUsers(queryParams);
 
   const handleSearch = (filters) => {
-    const params = buildSearchParams(filters).toString();
+    const params = buildSearchParams(filters, pageSize).toString();
     navigate(`/adusers/1${params ? `?${params}` : ""}`);
   };
 
@@ -74,20 +79,39 @@ export default function ADUsersPage() {
     navigate(`/adusers/${nextPage}${params ? `?${params}` : ""}`);
   };
 
+  const handlePageSizeChange = (nextPageSize) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("pageSize", String(nextPageSize));
+    navigate(`/adusers/1?${params.toString()}`);
+  };
+
   const users = query.data?.items ?? [];
   const totalCount = query.data?.totalCount;
+  const currentPage = query.data?.page ?? page;
+  const totalPages = query.data?.totalPages ?? 1;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-6">
-      <h1 className="text-xl font-semibold text-slate-800">AD Sync Records</h1>
+    <div className="mx-auto max-w-[1800px] space-y-4 p-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold text-slate-800">
+            AD Sync Records
+          </h1>
+          <ResultCount count={totalCount} />
+        </div>
+
+        <PrevNextButtons
+          page={currentPage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+        />
+      </div>
 
       <FilterBar
         key={searchParams.toString()}
         onSearch={handleSearch}
         defaultFilters={defaultFilters}
       />
-
-      <ResultCount count={totalCount} />
 
       {query.isLoading && <p className="text-sm text-slate-500">Loading…</p>}
       {query.isError && (
@@ -100,11 +124,17 @@ export default function ADUsersPage() {
         <>
           <ADUserTable users={users} />
 
-          <PaginationControls
-            page={query.data?.page ?? page}
-            totalPages={query.data?.totalPages ?? 1}
-            onPageChange={handlePageChange}
-          />
+          <div className="flex items-center justify-between">
+            <PageSizeSelector
+              pageSize={pageSize}
+              onPageSizeChange={handlePageSizeChange}
+            />
+            <PaginationControls
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
+          </div>
         </>
       )}
     </div>
