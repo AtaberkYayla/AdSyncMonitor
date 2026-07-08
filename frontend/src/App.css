@@ -1,3 +1,7 @@
+/* ============================================================
+   Vite/React template base styles (kept as-is from scaffold)
+   ============================================================ */
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
@@ -7,53 +11,45 @@
   border: 2px solid transparent;
   transition: border-color 0.3s;
   margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+}
+.counter:hover {
+  border-color: var(--accent-border);
+}
+.counter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .hero {
   position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+}
+.hero .base,
+.hero .framework,
+.hero .vite {
+  inset-inline: 0;
+  margin: 0 auto;
+}
+.hero .base {
+  width: 170px;
+  position: relative;
+  z-index: 0;
+}
+.hero .framework,
+.hero .vite {
+  position: absolute;
+}
+.hero .framework {
+  z-index: 1;
+  top: 34px;
+  height: 28px;
+  transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg) scale(1.4);
+}
+.hero .vite {
+  z-index: 0;
+  top: 107px;
+  height: 26px;
+  width: auto;
+  transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg) scale(0.8);
 }
 
 #center {
@@ -63,8 +59,9 @@
   place-content: center;
   place-items: center;
   flex-grow: 1;
-
-  @media (max-width: 1024px) {
+}
+@media (max-width: 1024px) {
+  #center {
     padding: 32px 20px 24px;
     gap: 18px;
   }
@@ -74,22 +71,21 @@
   display: flex;
   border-top: 1px solid var(--border);
   text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
+}
+#next-steps > div {
+  flex: 1 1 0;
+  padding: 32px;
+}
+#next-steps .icon {
+  margin-bottom: 16px;
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 1024px) {
+  #next-steps > div {
+    padding: 24px 20px;
   }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
+  #next-steps {
     flex-direction: column;
     text-align: center;
   }
@@ -97,8 +93,9 @@
 
 #docs {
   border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
+}
+@media (max-width: 1024px) {
+  #docs {
     border-right: none;
     border-bottom: 1px solid var(--border);
   }
@@ -110,53 +107,51 @@
   display: flex;
   gap: 8px;
   margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
+}
+#next-steps ul .logo {
+  height: 18px;
+}
+#next-steps ul a {
+  color: var(--text-h);
+  font-size: 16px;
+  border-radius: 6px;
+  background: var(--social-bg);
+  display: flex;
+  padding: 6px 12px;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  transition: box-shadow 0.3s;
+}
+#next-steps ul a:hover {
+  box-shadow: var(--shadow);
+}
+#next-steps ul a .button-icon {
+  height: 18px;
+  width: 18px;
+}
+@media (max-width: 1024px) {
+  #next-steps ul {
     margin-top: 20px;
     flex-wrap: wrap;
     justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
+  }
+  #next-steps ul li {
+    flex: 1 1 calc(50% - 8px);
+  }
+  #next-steps ul a {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
   }
 }
 
 #spacer {
   height: 88px;
   border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
+}
+@media (max-width: 1024px) {
+  #spacer {
     height: 48px;
   }
 }
@@ -164,44 +159,304 @@
 .ticks {
   position: relative;
   width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
-  
 }
-.date-range-filter__presets button {
-  padding: 0.4rem 0.8rem;
-  border: 1px solid #ccc;
-  background: #fff;
+.ticks::before,
+.ticks::after {
+  content: '';
+  position: absolute;
+  top: -4.5px;
+  border: 5px solid transparent;
+}
+.ticks::before {
+  left: 0;
+  border-left-color: var(--border);
+}
+.ticks::after {
+  right: 0;
+  border-right-color: var(--border);
+}
+
+/* ============================================================
+   AD Users page layout
+   ============================================================ */
+
+.aduser-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  font-family: system-ui, sans-serif;
+}
+
+.aduser-page h1 {
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+}
+
+.aduser-page__results {
+  margin-top: 1.5rem;
+}
+
+/* ============================================================
+   Filter bar — container
+   ============================================================ */
+
+.filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.filter-bar--active {
+  border-color: #2563eb;
+  background: #f5f8ff;
+}
+
+/* --- Global search row --- */
+
+.filter-bar__global-search {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.filter-bar__global-search .text-filter {
+  flex: 1;
+  min-width: 0;
+}
+
+/* --- Buttons: Search / Reset --- */
+
+.filter-bar__search {
+  padding: 0.55rem 1.4rem;
+  background: #2563eb;
+  color: #fff;
+  border: none;
   border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
-  margin-right: 0.5rem;
+  white-space: nowrap;
+}
+.filter-bar__search:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+.filter-bar__search:disabled {
+  background: #93b4f0;
+  cursor: not-allowed;
 }
 
+.filter-bar__reset {
+  padding: 0.55rem 1.4rem;
+  background: #fff;
+  color: #dc2626;
+  border: 1px solid #dc2626;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.filter-bar__reset:hover {
+  background: #fef2f2;
+}
+
+/* --- Active filter chips --- */
+
+.filter-bar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-bar__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #e0e7ff;
+  color: #3730a3;
+  padding: 0.3rem 0.5rem 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.filter-bar__chip button {
+  background: none;
+  border: none;
+  color: #3730a3;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+}
+.filter-bar__chip button:hover {
+  color: #1e1b4b;
+}
+
+/* --- Advanced filters toggle + section --- */
+
+.filter-bar__advanced-toggle {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0;
+}
+.filter-bar__advanced-toggle:hover {
+  text-decoration: underline;
+}
+
+.filter-bar__advanced {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e5e5e5;
+}
+
+/* ============================================================
+   Shared filter input styles (TextFilter, SelectFilter)
+   ============================================================ */
+
+.text-filter,
+.select-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.text-filter__input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.text-filter__icon {
+  position: absolute;
+  left: 0.65rem;
+  color: #999;
+  display: flex;
+  pointer-events: none;
+}
+
+.text-filter input,
+.select-filter select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: normal;
+  min-width: 140px;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+
+.text-filter__input-wrap .text-filter__icon + input {
+  padding-left: 2.2rem;
+}
+
+.filter-bar__global-search input {
+  width: 100%;
+  font-size: 0.95rem;
+  padding: 0.55rem 0.8rem;
+  min-width: 0;
+}
+
+.text-filter input:focus,
+.select-filter select:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.text-filter input.text-filter__input--error {
+  border-color: #dc2626;
+}
+
+.text-filter__error {
+  color: #dc2626;
+  font-size: 0.75rem;
+  font-weight: normal;
+}
+
+/* ============================================================
+   Date range filter
+   ============================================================ */
+
+.date-range-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.date-range-filter__presets {
+  display: inline-flex;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  overflow: hidden;
+  width: fit-content;
+}
+
+.date-range-filter__presets button {
+  padding: 0.4rem 0.7rem;
+  border: none;
+  border-right: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.date-range-filter__presets button:last-child {
+  border-right: none;
+}
 .date-range-filter__presets button:hover {
   background: #f0f0f0;
 }
-
 .date-range-filter__presets button.active {
   background: #2563eb;
   color: #fff;
-  border-color: #2563eb;
   font-weight: 600;
 }
+
+.date-range-filter__custom {
+  display: flex;
+  gap: 1rem;
+}
+
+.date-range-filter__custom label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.date-range-filter__custom input {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: normal;
+  box-sizing: border-box;
+}
+
+/* ============================================================
+   Results preview table (temporary — see ROADMAP.md M2 note;
+   pending reconciliation with Can's ADUserTable)
+   ============================================================ */
+
 .results-preview {
   width: 100%;
   border-collapse: collapse;
@@ -238,171 +493,3 @@
   font-style: italic;
   margin-top: 1rem;
 }
-.aduser-page {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
-  font-family: system-ui, sans-serif;
-}
-
-.aduser-page h1 {
-  font-size: 1.6rem;
-  margin-bottom: 1rem;
-}
-
-.aduser-page__results {
-  margin-top: 1.5rem;
-}
-
-.filter-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1rem 1.2rem;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fafafa;
-  margin-bottom: 1rem;
-  box-sizing: border-box;
-}
-
-.text-filter,
-.select-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #444;
-}
-
-.text-filter input,
-.select-filter select {
-  padding: 0.45rem 0.6rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: normal;
-  min-width: 140px;
-  box-sizing: border-box;
-}
-
-.text-filter input:focus,
-.select-filter select:focus {
-  outline: none;
-  border-color: #2563eb;
-}
-
-.text-filter__error {
-  color: #dc2626;
-  font-size: 0.75rem;
-  font-weight: normal;
-}
-
-.date-range-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.date-range-filter__presets {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.date-range-filter__custom {
-  display: flex;
-  gap: 1rem;
-}
-
-.date-range-filter__custom label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #444;
-}
-
-.date-range-filter__custom input {
-  padding: 0.4rem 0.6rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  font-weight: normal;
-  box-sizing: border-box;
-}
-
-.filter-bar__search {
-  padding: 0.55rem 1.4rem;
-  background: #2563eb;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.filter-bar__reset {
-  padding: 0.55rem 1.4rem;
-  background: red;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.filter-bar__reset:hover {
-  background: rgb(205, 4, 4);
-}
-
-.filter-bar__search:hover {
-  background: #1d4ed8;
-}
-
-.filter-bar__global-search {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.6rem;
-}
-
-.filter-bar__global-search .text-filter {
-  flex: 1;
-  min-width: 0;
-}
-
-.filter-bar__global-search input {
-  width: 100%;
-  font-size: 0.95rem;
-  padding: 0.55rem 0.8rem;
-  box-sizing: border-box;
-}
-
-.filter-bar__global-search .filter-bar__search {
-  flex-shrink: 0;
-}
-
-.filter-bar__global-search .text-filter {
-  flex: 1;
-}
-
-.filter-bar__global-search input {
-  width: 100%;
-  font-size: 1rem;
-  padding: 0.6rem 0.8rem;
-}
-
-.filter-bar__advanced {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.8rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid #e5e5e5;
-}
-
-
-

@@ -1,12 +1,6 @@
 import { useState } from "react";
 
-export default function TextFilter({
-  label,
-  value,
-  onChange,
-  pattern,
-  placeholder,
-}) {
+export default function TextFilter({ label, value, onChange, pattern, placeholder, icon }) {
   const [error, setError] = useState(null);
 
   function handleChange(e) {
@@ -24,12 +18,16 @@ export default function TextFilter({
   return (
     <label className="text-filter">
       {label}
-      <input
-        type="text"
-        value={value ?? ""}
-        onChange={handleChange}
-        placeholder={placeholder}
-      />
+      <div className="text-filter__input-wrap">
+        {icon && <span className="text-filter__icon">{icon}</span>}
+        <input
+          type="text"
+          value={value ?? ""}
+          onChange={handleChange}
+          placeholder={placeholder}
+          className={error ? "text-filter__input--error" : ""}
+        />
+      </div>
       {error && <span className="text-filter__error">{error}</span>}
     </label>
   );

@@ -85,6 +85,7 @@ export default function ADUsersPage() {
         key={searchParams.toString()}
         onSearch={handleSearch}
         defaultFilters={defaultFilters}
+        isSearching={query.isFetching}
       />
 
       <ResultCount count={totalCount} />
