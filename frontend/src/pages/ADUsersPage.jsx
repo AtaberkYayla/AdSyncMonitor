@@ -94,17 +94,27 @@ export default function ADUsersPage() {
     <div className="mx-auto max-w-[1800px] space-y-4 p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold text-slate-800">
+          <img src="/bimar_logo.png" alt="logo" className="w-25 h-25" />
+          <h1
+            className="text-xl font-semibold text-slate-800"
+            style={{ textAlign: "center" }}
+          >
             AD Sync Records
           </h1>
           <ResultCount count={totalCount} />
         </div>
 
-        <PrevNextButtons
-          page={currentPage}
-          totalPages={totalPages}
-          onPageChange={handlePageChange}
-        />
+        <div className="flex items-center gap-3">
+          <PageSizeSelector
+            pageSize={pageSize}
+            onPageSizeChange={handlePageSizeChange}
+          />
+          <PrevNextButtons
+            page={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
       </div>
 
       <FilterBar

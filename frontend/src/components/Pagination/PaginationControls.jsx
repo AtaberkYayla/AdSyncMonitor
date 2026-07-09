@@ -1,7 +1,7 @@
 import PrevNextButtons from "./PrevNextButtons";
 
 /**
- * @param {{ page: number, totalPages: number, onPageChange: (page: number) => void }} props
+ @param {{ page: number, totalPages: number, onPageChange: (page: number) => void }} props
  */
 export default function PaginationControls({ page, totalPages, onPageChange }) {
   const pageNumbers = getVisiblePageNumbers(page, totalPages);
@@ -14,9 +14,19 @@ export default function PaginationControls({ page, totalPages, onPageChange }) {
       <div className="flex items-center gap-1">
         {pageNumbers.map((num, idx) =>
           num === "…" ? (
-            <span key={`ellipsis-${idx}`} className="px-1.5 text-slate-400">
+            <button
+              key={`ellipsis-${idx}`}
+              type="button"
+              onClick={() => {
+                const prev = pageNumbers[idx - 1];
+                const next = pageNumbers[idx + 1];
+                onPageChange(Math.floor((prev + next) / 2));
+              }}
+              aria-label="Jump to a page in between"
+              className="px-1.5 text-slate-400 hover:text-slate-700"
+            >
               …
-            </span>
+            </button>
           ) : (
             <button
               key={num}
@@ -44,28 +54,39 @@ export default function PaginationControls({ page, totalPages, onPageChange }) {
   );
 }
 
-function getVisiblePageNumbers(current, total, delta = 1) {
-  const range = [];
-  for (let i = 1; i <= total; i += 1) {
-    if (
-      i === 1 ||
-      i === total ||
-      (i >= current - delta && i <= current + delta)
-    ) {
-      range.push(i);
-    }
+function getVisiblePageNumbers(current, total, windowSize = 3) {
+  if (total <= windowSize + 2) {
+    return Array.from({ length: total }, (_, i) => i + 1);
   }
 
-  const withDots = [];
-  let last;
-  for (const i of range) {
-    if (last !== undefined) {
-      if (i - last === 2) withDots.push(last + 1);
-      else if (i - last > 2) withDots.push("…");
-    }
-    withDots.push(i);
-    last = i;
+  const half = Math.floor(windowSize / 2);
+  let start = current - half;
+  let end = current + half;
+
+  if (start < 1) {
+    start = 1;
+    end = windowSize;
+  }
+  if (end > total) {
+    end = total;
+    start = total - windowSize + 1;
   }
 
-  return withDots;
+  const result = [];
+
+  if (start > 1) {
+    result.push(1);
+    if (start > 2) result.push("…");
+  }
+
+  for (let i = start; i <= end; i += 1) {
+    result.push(i);
+  }
+
+  if (end < total) {
+    if (end < total - 1) result.push("…");
+    result.push(total);
+  }
+
+  return result;
 }

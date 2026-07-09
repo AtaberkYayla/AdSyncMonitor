@@ -30,30 +30,35 @@ const COLUMNS = [
   { key: "termDate", label: "Term Date" },
 ];
 
+const FROZEN_COL_WIDTH = "w-40 min-w-[10rem]";
+
 /**
   @param {{ users: object[] }} props
  */
 export default function ADUserTable({ users = [] }) {
   const scrollRef = useRef(null);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
 
   useEffect(() => {
     const node = scrollRef.current;
     if (!node) return undefined;
 
-    function updateScrollHint() {
+    function updateScrollHints() {
       const { scrollWidth, clientWidth, scrollLeft } = node;
+      // Small tolerance to avoid flicker from sub-pixel rounding.
       setCanScrollRight(scrollWidth - clientWidth - scrollLeft > 1);
+      setCanScrollLeft(scrollLeft > 1);
     }
 
-    updateScrollHint();
-    node.addEventListener("scroll", updateScrollHint, { passive: true });
+    updateScrollHints();
+    node.addEventListener("scroll", updateScrollHints, { passive: true });
 
-    const resizeObserver = new ResizeObserver(updateScrollHint);
+    const resizeObserver = new ResizeObserver(updateScrollHints);
     resizeObserver.observe(node);
 
     return () => {
-      node.removeEventListener("scroll", updateScrollHint);
+      node.removeEventListener("scroll", updateScrollHints);
       resizeObserver.disconnect();
     };
   }, [users]);
@@ -73,9 +78,23 @@ export default function ADUserTable({ users = [] }) {
         className="overflow-x-auto overflow-y-visible rounded-lg border border-slate-200"
       >
         <table className="min-w-full divide-y divide-slate-200 text-sm">
-          <thead className="sticky top-0 z-10 bg-slate-50">
+          <thead className="bg-slate-50">
             <tr>
-              {COLUMNS.map((col) => (
+              <th
+                scope="col"
+                className={`sticky left-0 z-20 ${FROZEN_COL_WIDTH} whitespace-nowrap bg-slate-50 px-4 py-3 text-left font-medium text-slate-600`}
+              >
+                Name
+              </th>
+              <th
+                scope="col"
+                className={`sticky left-40 z-20 ${FROZEN_COL_WIDTH} whitespace-nowrap border-r border-slate-200 bg-slate-50 px-4 py-3 text-left font-medium text-slate-600`}
+              >
+                Surname
+              </th>
+              {COLUMNS.filter(
+                (col) => col.key !== "name" && col.key !== "surName",
+              ).map((col) => (
                 <th
                   key={col.key}
                   scope="col"
@@ -90,19 +109,23 @@ export default function ADUserTable({ users = [] }) {
             {users.map((user) => (
               <tr
                 key={user.id}
-                className="even:bg-slate-100 hover:bg-slate-200"
+                className="group even:bg-slate-100 hover:bg-slate-200"
               >
-                <td className="whitespace-nowrap px-4 py-3 font-semibold text-slate-800">
+                <td
+                  className={`sticky left-0 z-10 ${FROZEN_COL_WIDTH} whitespace-nowrap bg-white px-4 py-3 font-semibold text-slate-800 group-even:bg-slate-100 group-hover:bg-slate-200`}
+                >
                   {user.name ?? "—"}
+                </td>
+                <td
+                  className={`sticky left-40 z-10 ${FROZEN_COL_WIDTH} whitespace-nowrap border-r border-slate-200 bg-white px-4 py-3 text-slate-600 group-even:bg-slate-100 group-hover:bg-slate-200`}
+                >
+                  {user.surName ?? "—"}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                   {user.secondName ?? "—"}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                   {user.nameTercih ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.surName ?? "—"}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                   {user.secondSurName ?? "—"}
@@ -169,6 +192,13 @@ export default function ADUserTable({ users = [] }) {
           </tbody>
         </table>
       </div>
+
+      {canScrollLeft && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-80 w-8 bg-gradient-to-r from-slate-900/10 to-transparent"
+        />
+      )}
 
       {canScrollRight && (
         <div
