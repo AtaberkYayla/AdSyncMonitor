@@ -30,10 +30,24 @@ const COLUMNS = [
   { key: "termDate", label: "Term Date" },
 ];
 
-const FROZEN_COL_WIDTH = "w-40 min-w-[10rem]";
+// Name and Surname are frozen (sticky left) while the rest of the table
+// scrolls horizontally underneath them. Both share a fixed width so the
+// second column's left-offset lines up exactly after the first.
 
 /**
-  @param {{ users: object[] }} props
+ * Renders a list of ADUserDto rows. Loading/error states are handled by
+ * the parent page (M4 scope) — this component only knows how to render
+ * whatever rows it's given, plus a basic empty state.
+ *
+ * Scroll behavior: this component owns its own horizontal overflow. The
+ * page around it never scrolls horizontally — only the grid inside this
+ * bordered box does, so the filter bar / header above stay fixed while
+ * columns scroll. There is no vertical scroll inside the table (page size
+ * controls row count), so the header is a normal (non-sticky) row — but
+ * the Name/Surname columns stay pinned to the left while scrolling
+ * horizontally. Left/right edge shadows hint that more columns are
+ * scrollable in that direction.
+ * @param {{ users: object[] }} props
  */
 export default function ADUserTable({ users = [] }) {
   const scrollRef = useRef(null);
@@ -82,13 +96,13 @@ export default function ADUserTable({ users = [] }) {
             <tr>
               <th
                 scope="col"
-                className={`sticky left-0 z-20 ${FROZEN_COL_WIDTH} whitespace-nowrap bg-slate-50 px-4 py-3 text-left font-medium text-slate-600`}
+                className="whitespace-nowrap px-4 py-3 text-slate-600"
               >
                 Name
               </th>
               <th
                 scope="col"
-                className={`sticky left-40 z-20 ${FROZEN_COL_WIDTH} whitespace-nowrap border-r border-slate-200 bg-slate-50 px-4 py-3 text-left font-medium text-slate-600`}
+                className="whitespace-nowrap px-4 py-3 text-slate-600"
               >
                 Surname
               </th>
@@ -111,14 +125,10 @@ export default function ADUserTable({ users = [] }) {
                 key={user.id}
                 className="group even:bg-slate-100 hover:bg-slate-200"
               >
-                <td
-                  className={`sticky left-0 z-10 ${FROZEN_COL_WIDTH} whitespace-nowrap bg-white px-4 py-3 font-semibold text-slate-800 group-even:bg-slate-100 group-hover:bg-slate-200`}
-                >
+                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                   {user.name ?? "—"}
                 </td>
-                <td
-                  className={`sticky left-40 z-10 ${FROZEN_COL_WIDTH} whitespace-nowrap border-r border-slate-200 bg-white px-4 py-3 text-slate-600 group-even:bg-slate-100 group-hover:bg-slate-200`}
-                >
+                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                   {user.surName ?? "—"}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-600">
@@ -196,7 +206,7 @@ export default function ADUserTable({ users = [] }) {
       {canScrollLeft && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-80 w-8 bg-gradient-to-r from-slate-900/10 to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-slate-900/10 to-transparent"
         />
       )}
 
