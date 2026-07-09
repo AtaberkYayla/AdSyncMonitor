@@ -88,7 +88,7 @@ export default function FilterBar({
   const [actionType, setActionType] = useState(
     defaultFilters.actionType ?? null,
   );
-  const [status, setStatus] = useState(defaultFilters.status ?? null);
+  const [status, setStatus] = useState(defaultFilters.status ?? "New");
   const [dateRange, setDateRange] = useState(
     defaultFilters.createTimeFrom && defaultFilters.createTimeTo
       ? { from: defaultFilters.createTimeFrom, to: defaultFilters.createTimeTo }
@@ -195,7 +195,7 @@ export default function FilterBar({
     setName(null);
     setSurName(null);
     setActionType(null);
-    setStatus(null);
+    setStatus("New");
     setDateRange(getDefaultDateRange());
     setSortLevels(defaultSort);
 
@@ -204,7 +204,7 @@ export default function FilterBar({
       name: null,
       surName: null,
       actionType: null,
-      status: null,
+      status: "New",
       dateRange: getDefaultDateRange(),
       sortLevels: defaultSort,
     });
