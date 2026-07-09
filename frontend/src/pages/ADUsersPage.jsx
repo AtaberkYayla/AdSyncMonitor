@@ -21,6 +21,7 @@ function buildFilterQueryParams(searchParams) {
     status: searchParams.get("status") ?? undefined,
     createTimeFrom: searchParams.get("createTimeFrom") ?? undefined,
     createTimeTo: searchParams.get("createTimeTo") ?? undefined,
+    sort: searchParams.get("sort") ?? undefined,
     sortBy: searchParams.get("sortBy") ?? DEFAULT_SORT_BY,
     sortDirection: searchParams.get("sortDirection") ?? DEFAULT_SORT_DIRECTION,
   };
@@ -37,13 +38,11 @@ function buildSearchParams(filters, pageSize) {
   if (filters.createTimeFrom)
     params.set("createTimeFrom", filters.createTimeFrom);
   if (filters.createTimeTo) params.set("createTimeTo", filters.createTimeTo);
-  params.set("sortBy", filters.sortBy ?? DEFAULT_SORT_BY);
-  params.set("sortDirection", filters.sortDirection ?? DEFAULT_SORT_DIRECTION);
+  if (filters.sort) params.set("sort", filters.sort);
   params.set("pageSize", String(pageSize ?? DEFAULT_PAGE_SIZE));
 
   return params;
 }
-
 export default function ADUsersPage() {
   const [searchParams] = useSearchParams();
   const { page: pageParam } = useParams();
@@ -100,17 +99,24 @@ export default function ADUsersPage() {
           <ResultCount count={totalCount} />
         </div>
 
-        <PrevNextButtons
-          page={currentPage}
-          totalPages={totalPages}
-          onPageChange={handlePageChange}
-        />
+        <div className="flex items-center gap-3">
+          <PageSizeSelector
+            pageSize={pageSize}
+            onPageSizeChange={handlePageSizeChange}
+          />
+          <PrevNextButtons
+            page={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
       </div>
 
       <FilterBar
         key={searchParams.toString()}
         onSearch={handleSearch}
         defaultFilters={defaultFilters}
+        isSearching={query.isFetching}
       />
 
       {query.isLoading && <p className="text-sm text-slate-500">Loading…</p>}
@@ -124,11 +130,7 @@ export default function ADUsersPage() {
         <>
           <ADUserTable users={users} />
 
-          <div className="flex items-center justify-between">
-            <PageSizeSelector
-              pageSize={pageSize}
-              onPageSizeChange={handlePageSizeChange}
-            />
+          <div className="flex items-center justify-center">
             <PaginationControls
               page={currentPage}
               totalPages={totalPages}

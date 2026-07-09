@@ -11,9 +11,14 @@ public class ADUserQueryParameters
     public string? ActionType { get; set; }
     public string? Status { get; set; }
 
-    // Sorting
+    // Sorting (legacy single-field — kept for backward compatibility)
     public string? SortBy { get; set; } = "CreateTime";
     public string? SortDirection { get; set; } = "desc";
+
+    // Sorting (multi-level) — comma-separated "Field:direction" pairs,
+    // e.g. "CreateTime:desc,Name:asc". Takes priority over SortBy/SortDirection
+    // when present. Max 3 levels are honored; extras are ignored.
+    public string? Sort { get; set; }
 
     // Pagination
     public int Page { get; set; } = 1;

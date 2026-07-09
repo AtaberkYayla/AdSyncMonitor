@@ -14,7 +14,7 @@ export default function SelectFilter({
         onChange={(e) => onChange(e.target.value || null)}
         className="appearance-none rounded-full border border-slate-300 bg-white py-2 pl-3.5 pr-8 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
       >
-        {allowEmpty && <option value="">{label}</option>}
+        {allowEmpty && <option value="">{placeholder}</option>}
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
             {opt.label}
