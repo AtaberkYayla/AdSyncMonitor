@@ -17,6 +17,7 @@ function buildFilterQueryParams(searchParams) {
     search: searchParams.get("search") ?? undefined,
     name: searchParams.get("name") ?? undefined,
     surName: searchParams.get("surName") ?? undefined,
+    employeeNumber: searchParams.get("employeeNumber") ?? undefined,
     actionType: searchParams.get("actionType") ?? undefined,
     status: searchParams.get("status") ?? undefined,
     createTimeFrom: searchParams.get("createTimeFrom") ?? undefined,
@@ -33,6 +34,8 @@ function buildSearchParams(filters, pageSize) {
   if (filters.search) params.set("search", filters.search);
   if (filters.name) params.set("name", filters.name);
   if (filters.surName) params.set("surName", filters.surName);
+  if (filters.employeeNumber)
+    params.set("employeeNumber", filters.employeeNumber);
   if (filters.actionType) params.set("actionType", filters.actionType);
   if (filters.status) params.set("status", filters.status);
   if (filters.createTimeFrom)

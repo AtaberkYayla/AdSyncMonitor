@@ -7,6 +7,7 @@ export default function TextFilter({
   pattern,
   placeholder,
   variant = "pill",
+  maxLength,
 }) {
   const [error, setError] = useState(null);
 
@@ -53,6 +54,7 @@ export default function TextFilter({
           value={value ?? ""}
           onChange={handleChange}
           placeholder={placeholder ?? label}
+          maxLength={maxLength}
           className="w-full rounded-full border border-slate-300 bg-white py-2 pl-9 pr-3.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
         />
       </div>
@@ -67,6 +69,7 @@ export default function TextFilter({
         value={value ?? ""}
         onChange={handleChange}
         placeholder={placeholder ?? label}
+        maxLength={maxLength}
         className={`w-40 rounded-full border bg-white px-3.5 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400 ${
           error ? "border-rose-400" : "border-slate-300"
         }`}

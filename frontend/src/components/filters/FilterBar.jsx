@@ -4,6 +4,7 @@ import SelectFilter from "./SelectFilter";
 import TextFilter from "./TextFilter";
 
 const NAME_PATTERN = /^[a-zA-ZçÇğĞıİöÖşŞüÜ\s-]*$/;
+const EMPLOYEE_NUMBER_PATTERN = /^[0-9]*$/;
 
 const SORT_OPTIONS = [
   { value: "CreateTime", label: "Create Time" },
@@ -85,6 +86,9 @@ export default function FilterBar({
   const [search, setSearch] = useState(defaultFilters.search ?? null);
   const [name, setName] = useState(defaultFilters.name ?? null);
   const [surName, setSurName] = useState(defaultFilters.surName ?? null);
+  const [employeeNumber, setEmployeeNumber] = useState(
+    defaultFilters.employeeNumber ?? null,
+  );
   const [actionType, setActionType] = useState(
     defaultFilters.actionType ?? null,
   );
@@ -107,6 +111,10 @@ export default function FilterBar({
       search: overrides.search !== undefined ? overrides.search : search,
       name: overrides.name !== undefined ? overrides.name : name,
       surName: overrides.surName !== undefined ? overrides.surName : surName,
+      employeeNumber:
+        overrides.employeeNumber !== undefined
+          ? overrides.employeeNumber
+          : employeeNumber,
       actionType:
         overrides.actionType !== undefined ? overrides.actionType : actionType,
       status: overrides.status !== undefined ? overrides.status : status,
@@ -120,6 +128,7 @@ export default function FilterBar({
       search: eff.search?.trim() || undefined,
       name: eff.name?.trim() || undefined,
       surName: eff.surName?.trim() || undefined,
+      employeeNumber: eff.employeeNumber?.trim() || undefined,
       actionType: eff.actionType || undefined,
       status: eff.status || undefined,
       createTimeFrom: eff.dateRange?.from || undefined,
@@ -194,6 +203,7 @@ export default function FilterBar({
     setSearch(null);
     setName(null);
     setSurName(null);
+    setEmployeeNumber(null);
     setActionType(null);
     setStatus("New");
     setDateRange(getDefaultDateRange());
@@ -203,6 +213,7 @@ export default function FilterBar({
       search: null,
       name: null,
       surName: null,
+      employeeNumber: null,
       actionType: null,
       status: "New",
       dateRange: getDefaultDateRange(),
@@ -241,6 +252,14 @@ export default function FilterBar({
             value={surName}
             onChange={setSurName}
             pattern={NAME_PATTERN}
+          />
+
+          <TextFilter
+            label="Employee No"
+            value={employeeNumber}
+            onChange={setEmployeeNumber}
+            pattern={EMPLOYEE_NUMBER_PATTERN}
+            maxLength={30}
           />
 
           <SelectFilter

@@ -5,6 +5,7 @@ public class ADUserQueryParameters
     // Filtering
     public string? Name { get; set; }
     public string? SurName { get; set; }
+    public string? EmployeeNumber { get; set; }
     public string? Search { get; set; }
     public DateTimeOffset? CreateTimeFrom { get; set; }
     public DateTimeOffset? CreateTimeTo { get; set; }

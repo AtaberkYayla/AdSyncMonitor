@@ -59,6 +59,10 @@ public class ADUserRepository : IADUserRepository
         {
             query = query.Where(u => u.SurName.Contains(queryParams.SurName));
         }
+        if (!string.IsNullOrWhiteSpace(queryParams.EmployeeNumber))
+        {
+            query = query.Where(u => u.EmployeeNumber.Contains(queryParams.EmployeeNumber));
+        }
         if (!string.IsNullOrWhiteSpace(queryParams.Search))
         {
             var term = queryParams.Search;
