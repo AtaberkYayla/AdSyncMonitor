@@ -46,3 +46,7 @@ _ReSharper*/
 **/.env.development
 **/.env.development.local
 **/.env.production.local
+
+# Test coverage output (generated, not source)
+StajAdSyncMonitor.Tests/CoverageReport/
+StajAdSyncMonitor.Tests/TestResults/

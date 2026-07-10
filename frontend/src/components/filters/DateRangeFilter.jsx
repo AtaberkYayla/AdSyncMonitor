@@ -84,12 +84,37 @@ export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
 
   function handleCustomChange(field, rawValue) {
     setActivePreset(null);
+
     if (!rawValue) {
       onChange({ ...value, [field]: null });
       return;
     }
-    const date = field === "from" ? startOfDay(rawValue) : endOfDay(rawValue);
-    onChange({ ...value, [field]: toIsoString(date) });
+
+    if (field === "from") {
+      const newFrom = startOfDay(rawValue);
+      let newTo = value?.to ? new Date(value.to) : null;
+      if (newTo && newFrom > newTo) {
+        // keep the range valid: push "to" up to match the new "from"
+        newTo = endOfDay(rawValue);
+      }
+      onChange({
+        from: toIsoString(newFrom),
+        to: newTo ? toIsoString(newTo) : (value?.to ?? null),
+      });
+      return;
+    }
+
+    // field === "to"
+    const newTo = endOfDay(rawValue);
+    let newFrom = value?.from ? new Date(value.from) : null;
+    if (newFrom && newFrom > newTo) {
+      // keep the range valid: pull "from" back to match the new "to"
+      newFrom = startOfDay(rawValue);
+    }
+    onChange({
+      from: newFrom ? toIsoString(newFrom) : (value?.from ?? null),
+      to: toIsoString(newTo),
+    });
   }
 
   return (
@@ -116,6 +141,7 @@ export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
           type="date"
           aria-label="From date"
           value={toDateInputValue(value?.from)}
+          max={toDateInputValue(value?.to) || undefined}
           onChange={(e) => handleCustomChange("from", e.target.value)}
           className="rounded-md border border-slate-200 px-1.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400"
         />
@@ -124,6 +150,7 @@ export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
           type="date"
           aria-label="To date"
           value={toDateInputValue(value?.to)}
+          min={toDateInputValue(value?.from) || undefined}
           onChange={(e) => handleCustomChange("to", e.target.value)}
           className="rounded-md border border-slate-200 px-1.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400"
         />

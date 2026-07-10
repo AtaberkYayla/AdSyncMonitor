@@ -19,6 +19,8 @@ const SORT_OPTIONS = [
   { value: "Manager", label: "Manager" },
 ];
 
+const MAX_SORT_LEVELS = 3;
+
 function getDirectionLabel(field, direction) {
   if (field === "CreateTime") {
     return direction === "desc" ? "New → Old" : "Old → New";
@@ -47,153 +49,303 @@ function getDefaultDateRange() {
   return { from: null, to: null };
 }
 
+function parseSortLevels(sortParam, legacySortBy, legacySortDirection) {
+  if (sortParam) {
+    const levels = sortParam
+      .split(",")
+      .map((part) => {
+        const [field, direction] = part.split(":");
+        return { field, direction: direction === "asc" ? "asc" : "desc" };
+      })
+      .filter((level) => SORT_OPTIONS.some((o) => o.value === level.field));
+    if (levels.length > 0) return levels.slice(0, MAX_SORT_LEVELS);
+  }
+  return [
+    {
+      field: legacySortBy || "CreateTime",
+      direction: legacySortDirection === "asc" ? "asc" : "desc",
+    },
+  ];
+}
+
+function compileSortString(levels) {
+  return levels.map((l) => `${l.field}:${l.direction}`).join(",");
+}
+
 /**
  * @param {Object} props
  * @param {(filters: Object) => void} props.onSearch
  * @param {Object} [props.defaultFilters]
  */
-export default function FilterBar({ onSearch, defaultFilters = {} }) {
+export default function FilterBar({
+  onSearch,
+  defaultFilters = {},
+  isSearching = false,
+}) {
   const [search, setSearch] = useState(defaultFilters.search ?? null);
   const [name, setName] = useState(defaultFilters.name ?? null);
   const [surName, setSurName] = useState(defaultFilters.surName ?? null);
   const [actionType, setActionType] = useState(
     defaultFilters.actionType ?? null,
   );
-  const [status, setStatus] = useState(defaultFilters.status ?? null);
+  const [status, setStatus] = useState(defaultFilters.status ?? "New");
   const [dateRange, setDateRange] = useState(
     defaultFilters.createTimeFrom && defaultFilters.createTimeTo
       ? { from: defaultFilters.createTimeFrom, to: defaultFilters.createTimeTo }
       : getDefaultDateRange(),
   );
-  const [sortBy, setSortBy] = useState(defaultFilters.sortBy ?? "CreateTime");
-  const [sortDirection, setSortDirection] = useState(
-    defaultFilters.sortDirection ?? "desc",
+  const [sortLevels, setSortLevels] = useState(() =>
+    parseSortLevels(
+      defaultFilters.sort,
+      defaultFilters.sortBy,
+      defaultFilters.sortDirection,
+    ),
   );
 
   function compileFilters(overrides = {}) {
-    const effectiveDateRange = overrides.dateRange ?? dateRange;
+    const eff = {
+      search: overrides.search !== undefined ? overrides.search : search,
+      name: overrides.name !== undefined ? overrides.name : name,
+      surName: overrides.surName !== undefined ? overrides.surName : surName,
+      actionType:
+        overrides.actionType !== undefined ? overrides.actionType : actionType,
+      status: overrides.status !== undefined ? overrides.status : status,
+      dateRange:
+        overrides.dateRange !== undefined ? overrides.dateRange : dateRange,
+      sortLevels:
+        overrides.sortLevels !== undefined ? overrides.sortLevels : sortLevels,
+    };
+
     return {
-      search: search?.trim() || undefined,
-      name: name?.trim() || undefined,
-      surName: surName?.trim() || undefined,
-      actionType: actionType || undefined,
-      status: status || undefined,
-      createTimeFrom: effectiveDateRange?.from || undefined,
-      createTimeTo: effectiveDateRange?.to || undefined,
-      sortBy,
-      sortDirection,
+      search: eff.search?.trim() || undefined,
+      name: eff.name?.trim() || undefined,
+      surName: eff.surName?.trim() || undefined,
+      actionType: eff.actionType || undefined,
+      status: eff.status || undefined,
+      createTimeFrom: eff.dateRange?.from || undefined,
+      createTimeTo: eff.dateRange?.to || undefined,
+      sort: compileSortString(eff.sortLevels),
     };
   }
 
-  // Apply the default filters (all time, CreateTime DESC)
+  function runSearch(overrides = {}) {
+    onSearch(compileFilters(overrides));
+  }
+
+  // Apply the default filters on first mount
   useEffect(() => {
-    onSearch(compileFilters());
+    runSearch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function handleSubmit(e) {
     e.preventDefault();
-    onSearch(compileFilters());
+    runSearch();
   }
 
   function handleDatePresetSelect(range) {
-    onSearch(compileFilters({ dateRange: range }));
+    runSearch({ dateRange: range });
+  }
+
+  function handleActionTypeChange(value) {
+    setActionType(value);
+    runSearch({ actionType: value });
+  }
+
+  function handleStatusChange(value) {
+    setStatus(value);
+    runSearch({ status: value });
+  }
+
+  function handleSortFieldChange(index, field) {
+    const next = sortLevels.map((level, i) =>
+      i === index ? { ...level, field } : level,
+    );
+    setSortLevels(next);
+    runSearch({ sortLevels: next });
+  }
+
+  function handleSortDirectionChange(index, direction) {
+    const next = sortLevels.map((level, i) =>
+      i === index ? { ...level, direction } : level,
+    );
+    setSortLevels(next);
+    runSearch({ sortLevels: next });
+  }
+
+  function handleAddSortLevel() {
+    const usedFields = new Set(sortLevels.map((l) => l.field));
+    const nextField = SORT_OPTIONS.find((o) => !usedFields.has(o.value));
+    if (!nextField) return;
+    const next = [...sortLevels, { field: nextField.value, direction: "asc" }];
+    setSortLevels(next);
+    runSearch({ sortLevels: next });
+  }
+
+  function handleRemoveSortLevel(index) {
+    if (sortLevels.length <= 1) return;
+    const next = sortLevels.filter((_, i) => i !== index);
+    setSortLevels(next);
+    runSearch({ sortLevels: next });
   }
 
   function handleReset() {
+    const defaultSort = [{ field: "CreateTime", direction: "desc" }];
     setSearch(null);
     setName(null);
     setSurName(null);
     setActionType(null);
-    setStatus(null);
+    setStatus("New");
     setDateRange(getDefaultDateRange());
-    setSortBy("CreateTime");
-    setSortDirection("desc");
+    setSortLevels(defaultSort);
 
-    onSearch({
-      sortBy: "CreateTime",
-      sortDirection: "desc",
+    runSearch({
+      search: null,
+      name: null,
+      surName: null,
+      actionType: null,
+      status: "New",
+      dateRange: getDefaultDateRange(),
+      sortLevels: defaultSort,
     });
   }
 
+  const usedFieldsPerLevel = sortLevels.map((l) => l.field);
+  const canAddSortLevel =
+    sortLevels.length < MAX_SORT_LEVELS &&
+    sortLevels.length < SORT_OPTIONS.length;
+
   return (
     <form
-      className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3"
+      className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3"
       onSubmit={handleSubmit}
     >
-      <TextFilter
-        label="Search"
-        variant="search"
-        value={search}
-        onChange={setSearch}
-        placeholder="Search across all fields..."
-      />
+      <div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <TextFilter
+            label="Search"
+            variant="search"
+            value={search}
+            onChange={setSearch}
+            placeholder='Try "Ahmet Yılmaz", a city, or a department...'
+          />
 
-      <TextFilter
-        label="Name"
-        value={name}
-        onChange={setName}
-        pattern={NAME_PATTERN}
-      />
-      <TextFilter
-        label="SurName"
-        value={surName}
-        onChange={setSurName}
-        pattern={NAME_PATTERN}
-      />
+          <TextFilter
+            label="Name"
+            value={name}
+            onChange={setName}
+            pattern={NAME_PATTERN}
+          />
+          <TextFilter
+            label="SurName"
+            value={surName}
+            onChange={setSurName}
+            pattern={NAME_PATTERN}
+          />
 
-      <SelectFilter
-        label="Action Type"
-        value={actionType}
-        onChange={setActionType}
-        options={ACTION_TYPE_OPTIONS}
-      />
-      <SelectFilter
-        label="Status"
-        value={status}
-        onChange={setStatus}
-        options={STATUS_OPTIONS}
-      />
-
-      <DateRangeFilter
-        value={dateRange}
-        onChange={setDateRange}
-        onPresetSelect={handleDatePresetSelect}
-      />
-
-      <div className="flex items-center gap-1.5">
-        <SelectFilter
-          label="Sort by"
-          value={sortBy}
-          onChange={(v) => setSortBy(v || "CreateTime")}
-          options={SORT_OPTIONS}
-          allowEmpty={false}
-        />
-        <select
-          aria-label="Sort direction"
-          value={sortDirection}
-          onChange={(e) => setSortDirection(e.target.value)}
-          className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
-        >
-          <option value="desc">{getDirectionLabel(sortBy, "desc")}</option>
-          <option value="asc">{getDirectionLabel(sortBy, "asc")}</option>
-        </select>
+          <SelectFilter
+            label="Action Type"
+            value={actionType}
+            onChange={handleActionTypeChange}
+            options={ACTION_TYPE_OPTIONS}
+            placeholder="All action types"
+          />
+          <SelectFilter
+            label="Status"
+            value={status}
+            onChange={handleStatusChange}
+            options={STATUS_OPTIONS}
+            placeholder="All statuses"
+          />
+        </div>
+        <p className="mt-1 text-xs text-slate-400">
+          Search looks across Name, SurName, City, Office, Company, Department,
+          Title, and Manager.
+        </p>
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
-        <button
-          type="submit"
-          className="rounded-full bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900"
-        >
-          Search
-        </button>
-        <button
-          type="button"
-          onClick={handleReset}
-          className="rounded-full border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50"
-        >
-          Reset filters
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <DateRangeFilter
+          value={dateRange}
+          onChange={setDateRange}
+          onPresetSelect={handleDatePresetSelect}
+        />
+
+        <div className="flex items-center gap-2">
+          <button
+            type="submit"
+            disabled={isSearching}
+            className="rounded-full bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-900 disabled:cursor-not-allowed disabled:bg-slate-400"
+          >
+            {isSearching ? "Searching..." : "Search"}
+          </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="rounded-full border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50"
+          >
+            Reset filters
+          </button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {sortLevels.map((level, index) => {
+          const availableOptions = SORT_OPTIONS.filter(
+            (o) =>
+              o.value === level.field || !usedFieldsPerLevel.includes(o.value),
+          );
+          return (
+            <div key={index} className="flex items-center gap-1.5">
+              <span className="text-xs font-medium text-slate-400">
+                {index === 0 ? "Sort by" : "Then by"}
+              </span>
+              <SelectFilter
+                label={index === 0 ? "Sort by" : "Then by"}
+                value={level.field}
+                onChange={(v) =>
+                  handleSortFieldChange(index, v || "CreateTime")
+                }
+                options={availableOptions}
+                allowEmpty={false}
+              />
+              <select
+                aria-label="Sort direction"
+                value={level.direction}
+                onChange={(e) =>
+                  handleSortDirectionChange(index, e.target.value)
+                }
+                className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+              >
+                <option value="desc">
+                  {getDirectionLabel(level.field, "desc")}
+                </option>
+                <option value="asc">
+                  {getDirectionLabel(level.field, "asc")}
+                </option>
+              </select>
+              {sortLevels.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveSortLevel(index)}
+                  aria-label="Remove sort level"
+                  className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {canAddSortLevel && (
+          <button
+            type="button"
+            onClick={handleAddSortLevel}
+            className="rounded-full border border-dashed border-slate-300 px-3 py-1 text-xs font-medium text-slate-500 hover:border-slate-400 hover:text-slate-700"
+          >
+            + Add sort level
+          </button>
+        )}
       </div>
     </form>
   );
