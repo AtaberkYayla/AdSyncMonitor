@@ -48,12 +48,7 @@ const STATUS_OPTIONS = [
 ];
 
 function getDefaultDateRange() {
-  const to = new Date();
-  to.setHours(23, 59, 59, 999);
-  const from = new Date();
-  from.setHours(0, 0, 0, 0);
-  from.setDate(from.getDate() - 7);
-  return { from: from.toISOString(), to: to.toISOString() };
+  return { from: null, to: null };
 }
 
 function parseSortLevels(sortParam, legacySortBy, legacySortDirection) {
@@ -103,11 +98,16 @@ export default function FilterBar({
     defaultFilters.actionType ?? null,
   );
   const [status, setStatus] = useState(defaultFilters.status ?? "");
-  const [dateRange, setDateRange] = useState(
-    defaultFilters.createTimeFrom && defaultFilters.createTimeTo
-      ? { from: defaultFilters.createTimeFrom, to: defaultFilters.createTimeTo }
-      : getDefaultDateRange(),
-  );
+  const [dateRange, setDateRange] = useState(() => {
+    if (defaultFilters.dateAll) return { from: null, to: null };
+    if (defaultFilters.createTimeFrom && defaultFilters.createTimeTo) {
+      return {
+        from: defaultFilters.createTimeFrom,
+        to: defaultFilters.createTimeTo,
+      };
+    }
+    return getDefaultDateRange();
+  });
   const [sortLevels, setSortLevels] = useState(() =>
     parseSortLevels(
       defaultFilters.sort,
@@ -145,6 +145,8 @@ export default function FilterBar({
         overrides.sortLevels !== undefined ? overrides.sortLevels : sortLevels,
     };
 
+    const isAllTime = !eff.dateRange?.from && !eff.dateRange?.to;
+
     return {
       search: eff.search?.trim() || undefined,
       name: eff.name?.trim() || undefined,
@@ -154,6 +156,7 @@ export default function FilterBar({
       status: normalizeStatusValue(eff.status),
       createTimeFrom: eff.dateRange?.from || undefined,
       createTimeTo: eff.dateRange?.to || undefined,
+      dateAll: isAllTime || undefined,
       sort: compileSortString(eff.sortLevels),
     };
   }
@@ -261,6 +264,7 @@ export default function FilterBar({
             onChange={setSearch}
             placeholder='Try "Ahmet Yılmaz", a city, or a department...'
           />
+
           <TextFilter
             label="Name"
             value={name}
@@ -273,6 +277,7 @@ export default function FilterBar({
             onChange={setSurName}
             pattern={NAME_PATTERN}
           />
+
           <TextFilter
             label="Employee No"
             value={employeeNumber}
@@ -280,6 +285,7 @@ export default function FilterBar({
             pattern={EMPLOYEE_NUMBER_PATTERN}
             maxLength={30}
           />
+
           <SelectFilter
             label="Action Type"
             value={actionType}
@@ -295,7 +301,6 @@ export default function FilterBar({
             placeholder="All statuses"
           />
         </div>
-
         <p className="mt-1 text-xs text-slate-400">
           Search looks across Name, SurName, City, Office, Company, Department,
           Title, and Manager.

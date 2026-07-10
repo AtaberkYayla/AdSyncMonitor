@@ -28,6 +28,7 @@ function buildFilterQueryParams(searchParams) {
     status: searchParams.get("status") ?? undefined,
     createTimeFrom: searchParams.get("createTimeFrom") ?? undefined,
     createTimeTo: searchParams.get("createTimeTo") ?? undefined,
+    dateAll: searchParams.get("dateAll") === "1",
     sort: searchParams.get("sort") ?? undefined,
     sortBy: searchParams.get("sortBy") ?? DEFAULT_SORT_BY,
     sortDirection: searchParams.get("sortDirection") ?? DEFAULT_SORT_DIRECTION,
@@ -47,6 +48,7 @@ function buildSearchParams(filters, pageSize) {
   if (filters.createTimeFrom)
     params.set("createTimeFrom", filters.createTimeFrom);
   if (filters.createTimeTo) params.set("createTimeTo", filters.createTimeTo);
+  if (filters.dateAll) params.set("dateAll", "1");
   if (filters.sort) params.set("sort", filters.sort);
   params.set("pageSize", String(pageSize ?? DEFAULT_PAGE_SIZE));
 
