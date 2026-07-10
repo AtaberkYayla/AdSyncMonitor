@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import DateRangeFilter from "./DateRangeFilter";
 import SelectFilter from "./SelectFilter";
 import TextFilter from "./TextFilter";
+import ColumnVisibilityDropdown from "../ADUserTable/ColumnVisibilityDropdown";
 
 const NAME_PATTERN = /^[a-zA-ZçÇğĞıİöÖşŞüÜ\s-]*$/;
 const EMPLOYEE_NUMBER_PATTERN = /^[0-9]*$/;
@@ -77,11 +78,15 @@ function compileSortString(levels) {
  * @param {Object} props
  * @param {(filters: Object) => void} props.onSearch
  * @param {Object} [props.defaultFilters]
+ * @param {string[]} [props.hiddenColumns] - keys of table columns currently hidden
+ * @param {(key: string) => void} [props.onToggleColumn] - toggles a column's visibility
  */
 export default function FilterBar({
   onSearch,
   defaultFilters = {},
   isSearching = false,
+  hiddenColumns = [],
+  onToggleColumn = () => {},
 }) {
   const [search, setSearch] = useState(defaultFilters.search ?? null);
   const [name, setName] = useState(defaultFilters.name ?? null);
@@ -284,11 +289,17 @@ export default function FilterBar({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <DateRangeFilter
-          value={dateRange}
-          onChange={setDateRange}
-          onPresetSelect={handleDatePresetSelect}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <DateRangeFilter
+            value={dateRange}
+            onChange={setDateRange}
+            onPresetSelect={handleDatePresetSelect}
+          />
+          <ColumnVisibilityDropdown
+            hiddenColumns={hiddenColumns}
+            onToggleColumn={onToggleColumn}
+          />
+        </div>
 
         <div className="flex items-center gap-2">
           <button
