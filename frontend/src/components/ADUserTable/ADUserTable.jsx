@@ -72,16 +72,21 @@ export default function ADUserTable({ users = [], hiddenColumns = [] }) {
         <table className="min-w-[1200px] divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50">
             <tr>
-              {visibleColumns.map((col) => (
-                <th
-                  key={col.key}
-                  scope="col"
-                  className="whitespace-normal break-words px-4 py-3 text-left font-medium text-slate-600"
-                  style={{ width: col.width || "auto" }}
-                >
-                  {col.label}
-                </th>
-              ))}
+              {visibleColumns.map((col) => {
+                const isNameSurname = col.key === "Name" || col.key === "SurName";
+                return (
+                  <th
+                    key={col.key}
+                    scope="col"
+                    className={`whitespace-normal break-words px-4 py-3 text-left font-medium ${
+                      isNameSurname ? "text-slate-900" : "text-slate-600"
+                    }`}
+                    style={{ width: col.width || "auto" }}
+                  >
+                    {col.label}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
@@ -90,20 +95,25 @@ export default function ADUserTable({ users = [], hiddenColumns = [] }) {
                 key={user.id}
                 className="group even:bg-slate-100 hover:bg-slate-200"
               >
-                {visibleColumns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={`whitespace-normal break-words px-4 py-3 ${
-                      col.emphasize
-                        ? "font-semibold text-slate-800"
-                        : col.muted
-                          ? "text-slate-500"
-                          : "text-slate-600"
-                    }`}
-                  >
-                    {renderCellValue(col, user)}
-                  </td>
-                ))}
+                {visibleColumns.map((col) => {
+                  const isNameSurname = col.key === "Name" || col.key === "SurName";
+                  return (
+                    <td
+                      key={col.key}
+                      className={`whitespace-normal break-words px-4 py-3 ${
+                        isNameSurname
+                          ? "font-semibold text-slate-800"
+                          : col.emphasize
+                            ? "font-semibold text-slate-800"
+                            : col.muted
+                              ? "text-slate-500"
+                              : "text-slate-600"
+                      }`}
+                    >
+                      {renderCellValue(col, user)}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

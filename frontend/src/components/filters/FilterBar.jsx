@@ -97,7 +97,7 @@ export default function FilterBar({
   const [actionType, setActionType] = useState(
     defaultFilters.actionType ?? null,
   );
-  const [status, setStatus] = useState(defaultFilters.status ?? "New");
+  const [status, setStatus] = useState(defaultFilters.status ?? "");
   const [dateRange, setDateRange] = useState(
     defaultFilters.createTimeFrom && defaultFilters.createTimeTo
       ? { from: defaultFilters.createTimeFrom, to: defaultFilters.createTimeTo }
@@ -110,6 +110,17 @@ export default function FilterBar({
       defaultFilters.sortDirection,
     ),
   );
+
+  function normalizeStatusValue(value) {
+    if (value === null || value === undefined) return undefined;
+    const normalized = String(value).trim();
+    if (!normalized) return undefined;
+    return ["All", "All States", "All statuses", "All status"].includes(
+      normalized,
+    )
+      ? undefined
+      : normalized;
+  }
 
   function compileFilters(overrides = {}) {
     const eff = {
@@ -135,7 +146,7 @@ export default function FilterBar({
       surName: eff.surName?.trim() || undefined,
       employeeNumber: eff.employeeNumber?.trim() || undefined,
       actionType: eff.actionType || undefined,
-      status: eff.status || undefined,
+      status: normalizeStatusValue(eff.status),
       createTimeFrom: eff.dateRange?.from || undefined,
       createTimeTo: eff.dateRange?.to || undefined,
       sort: compileSortString(eff.sortLevels),
@@ -210,7 +221,7 @@ export default function FilterBar({
     setSurName(null);
     setEmployeeNumber(null);
     setActionType(null);
-    setStatus("New");
+    setStatus("");
     setDateRange(getDefaultDateRange());
     setSortLevels(defaultSort);
 
@@ -220,7 +231,7 @@ export default function FilterBar({
       surName: null,
       employeeNumber: null,
       actionType: null,
-      status: "New",
+      status: "",
       dateRange: getDefaultDateRange(),
       sortLevels: defaultSort,
     });
@@ -237,15 +248,18 @@ export default function FilterBar({
       onSubmit={handleSubmit}
     >
       <div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex w-full">
           <TextFilter
             label="Search"
             variant="search"
             value={search}
             onChange={setSearch}
             placeholder='Try "Ahmet Yılmaz", a city, or a department...'
+            className="w-full"
           />
+        </div>
 
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-200 pt-3 mt-3">
           <TextFilter
             label="Name"
             value={name}
@@ -282,6 +296,7 @@ export default function FilterBar({
             placeholder="All statuses"
           />
         </div>
+
         <p className="mt-1 text-xs text-slate-400">
           Search looks across Name, SurName, City, Office, Company, Department,
           Title, and Manager.

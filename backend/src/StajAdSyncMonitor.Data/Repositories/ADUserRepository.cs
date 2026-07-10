@@ -28,10 +28,18 @@ public class ADUserRepository : IADUserRepository
     {
         var query = _db.ADUsers.AsNoTracking().AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(queryParams.Status) &&
-    !string.Equals(queryParams.Status, "All", StringComparison.OrdinalIgnoreCase))
+        if (!string.IsNullOrWhiteSpace(queryParams.Status))
         {
-            query = query.Where(u => u.Status == queryParams.Status);
+            var statusFilter = queryParams.Status.Trim();
+            var isAllStatusValue = string.Equals(statusFilter, "All", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(statusFilter, "All States", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(statusFilter, "All statuses", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(statusFilter, "All status", StringComparison.OrdinalIgnoreCase);
+
+            if (!isAllStatusValue)
+            {
+                query = query.Where(u => u.Status == statusFilter);
+            }
         }
 
 

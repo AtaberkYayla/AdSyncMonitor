@@ -7,6 +7,7 @@ import PaginationControls from "../components/Pagination/PaginationControls";
 import PrevNextButtons from "../components/Pagination/PrevNextButtons";
 import PageSizeSelector from "../components/Pagination/PageSizeSelector";
 import ResultCount from "../components/Pagination/ResultCount";
+import ThemeToggle from "../components/theme/ThemeToggle";
 import { DEFAULT_HIDDEN_COLUMN_KEYS } from "../config/tableColumns";
 
 const DEFAULT_PAGE_SIZE = 30;
@@ -47,6 +48,7 @@ function buildSearchParams(filters, pageSize) {
 
   return params;
 }
+
 export default function ADUsersPage() {
   const [searchParams] = useSearchParams();
   const { page: pageParam } = useParams();
@@ -119,6 +121,7 @@ export default function ADUsersPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           <PageSizeSelector
             pageSize={pageSize}
             onPageSizeChange={handlePageSizeChange}

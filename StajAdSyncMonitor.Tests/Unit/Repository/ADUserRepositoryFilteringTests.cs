@@ -90,6 +90,8 @@ public class ADUserRepositoryFilteringTests
     [Theory]
     [InlineData("All")]
     [InlineData("all")]
+    [InlineData("All States")]
+    [InlineData("All statuses")]
     [InlineData(null)]
     [InlineData("")]
     public async Task GetAsync_StatusAllOrEmpty_ReturnsEveryStatus(string? status)
