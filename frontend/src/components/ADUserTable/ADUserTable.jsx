@@ -2,54 +2,27 @@ import { useEffect, useRef, useState } from "react";
 import { formatDate } from "../../utils/formatDate";
 import ActionTypeBadge from "./ActionTypeBadge";
 import StatusBadge from "./StatusBadge";
+import { COLUMN_CONFIG } from "../../config/tableColumns";
 
-const COLUMNS = [
-  { key: "name", label: "Name" },
-  { key: "secondName", label: "Second Name" },
-  { key: "nameTercih", label: "Preferred Name" },
-  { key: "surName", label: "Surname" },
-  { key: "secondSurName", label: "Second Surname" },
-  { key: "surNameTercih", label: "Preferred Surname" },
-  { key: "city", label: "City" },
-  { key: "office", label: "Office" },
-  { key: "company", label: "Company" },
-  { key: "department", label: "Department" },
-  { key: "state", label: "State" },
-  { key: "title", label: "Title" },
-  { key: "mobilePhone", label: "Mobile Phone" },
-  { key: "employeeNumber", label: "Employee Number" },
-  { key: "managerEmployeeNumber", label: "Manager Employee Number" },
-  { key: "country", label: "Country" },
-  { key: "manager", label: "Manager" },
-  { key: "createTime", label: "Created" },
-  { key: "updateTime", label: "Updated" },
-  { key: "status", label: "Status" },
-  { key: "actionType", label: "Action Type" },
-  { key: "displayName", label: "Display Name" },
-  { key: "referenceGuid", label: "Reference GUID" },
-  { key: "termDate", label: "Term Date" },
-];
+function renderCellValue(col, user) {
+  const value = user[col.key];
 
-// Name and Surname are frozen (sticky left) while the rest of the table
-// scrolls horizontally underneath them. Both share a fixed width so the
-// second column's left-offset lines up exactly after the first.
+  switch (col.type) {
+    case "date":
+      return formatDate(value);
+    case "status":
+      return <StatusBadge status={value} />;
+    case "actionType":
+      return <ActionTypeBadge actionType={value} />;
+    default:
+      return value ?? "—";
+  }
+}
 
 /**
- * Renders a list of ADUserDto rows. Loading/error states are handled by
- * the parent page (M4 scope) — this component only knows how to render
- * whatever rows it's given, plus a basic empty state.
- *
- * Scroll behavior: this component owns its own horizontal overflow. The
- * page around it never scrolls horizontally — only the grid inside this
- * bordered box does, so the filter bar / header above stay fixed while
- * columns scroll. There is no vertical scroll inside the table (page size
- * controls row count), so the header is a normal (non-sticky) row — but
- * the Name/Surname columns stay pinned to the left while scrolling
- * horizontally. Left/right edge shadows hint that more columns are
- * scrollable in that direction.
- * @param {{ users: object[] }} props
+ * @param {{ users: object[], hiddenColumns?: string[] }} props
  */
-export default function ADUserTable({ users = [] }) {
+export default function ADUserTable({ users = [], hiddenColumns = [] }) {
   const scrollRef = useRef(null);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -77,6 +50,11 @@ export default function ADUserTable({ users = [] }) {
     };
   }, [users]);
 
+  const hiddenSet = new Set(hiddenColumns);
+  const visibleColumns = COLUMN_CONFIG.filter(
+    (col) => !col.alwaysHidden && !hiddenSet.has(col.key),
+  );
+
   if (users.length === 0) {
     return (
       <div className="rounded-lg border border-slate-200 p-10 text-center text-sm text-slate-500">
@@ -91,28 +69,15 @@ export default function ADUserTable({ users = [] }) {
         ref={scrollRef}
         className="overflow-x-auto overflow-y-visible rounded-lg border border-slate-200"
       >
-        <table className="min-w-full divide-y divide-slate-200 text-sm">
+        <table className="min-w-[1200px] divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50">
             <tr>
-              <th
-                scope="col"
-                className="whitespace-nowrap px-4 py-3 text-slate-600"
-              >
-                Name
-              </th>
-              <th
-                scope="col"
-                className="whitespace-nowrap px-4 py-3 text-slate-600"
-              >
-                Surname
-              </th>
-              {COLUMNS.filter(
-                (col) => col.key !== "name" && col.key !== "surName",
-              ).map((col) => (
+              {visibleColumns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
-                  className="whitespace-nowrap px-4 py-3 text-left font-medium text-slate-600"
+                  className="whitespace-normal break-words px-4 py-3 text-left font-medium text-slate-600"
+                  style={{ width: col.width || "auto" }}
                 >
                   {col.label}
                 </th>
@@ -125,78 +90,20 @@ export default function ADUserTable({ users = [] }) {
                 key={user.id}
                 className="group even:bg-slate-100 hover:bg-slate-200"
               >
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.name ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.surName ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.secondName ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.nameTercih ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.secondSurName ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.surNameTercih ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.city ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.office ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.company ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.department ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.state ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.title ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.mobilePhone ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.employeeNumber ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.managerEmployeeNumber ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.country ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.manager ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-500">
-                  {formatDate(user.createTime)}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-500">
-                  {formatDate(user.updateTime)}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3">
-                  <StatusBadge status={user.status} />
-                </td>
-                <td className="whitespace-nowrap px-4 py-3">
-                  <ActionTypeBadge actionType={user.actionType} />
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.displayName ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.referenceGuid ?? "—"}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                  {user.termDate ?? "—"}
-                </td>
+                {visibleColumns.map((col) => (
+                  <td
+                    key={col.key}
+                    className={`whitespace-normal break-words px-4 py-3 ${
+                      col.emphasize
+                        ? "font-semibold text-slate-800"
+                        : col.muted
+                          ? "text-slate-500"
+                          : "text-slate-600"
+                    }`}
+                  >
+                    {renderCellValue(col, user)}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -206,7 +113,7 @@ export default function ADUserTable({ users = [] }) {
       {canScrollLeft && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-slate-900/10 to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 w-8 rounded-l-lg bg-gradient-to-r from-slate-900/10 to-transparent"
         />
       )}
 

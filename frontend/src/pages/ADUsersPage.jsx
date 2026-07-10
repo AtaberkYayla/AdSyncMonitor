@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAdUsers } from "../hooks/useAdUsers";
 import ADUserTable from "../components/ADUserTable/ADUserTable";
@@ -7,6 +7,7 @@ import PaginationControls from "../components/Pagination/PaginationControls";
 import PrevNextButtons from "../components/Pagination/PrevNextButtons";
 import PageSizeSelector from "../components/Pagination/PageSizeSelector";
 import ResultCount from "../components/Pagination/ResultCount";
+import { DEFAULT_HIDDEN_COLUMN_KEYS } from "../config/tableColumns";
 
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_SORT_BY = "CreateTime";
@@ -52,6 +53,16 @@ export default function ADUsersPage() {
   const pageSize =
     Number.parseInt(searchParams.get("pageSize"), 10) || DEFAULT_PAGE_SIZE;
 
+  const [hiddenColumns, setHiddenColumns] = useState(
+    DEFAULT_HIDDEN_COLUMN_KEYS,
+  );
+
+  const handleToggleColumn = (key) => {
+    setHiddenColumns((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  };
+
   const defaultFilters = useMemo(
     () => buildFilterQueryParams(searchParams),
     [searchParams],
@@ -92,12 +103,13 @@ export default function ADUsersPage() {
   return (
     <div className="mx-auto max-w-[1800px] space-y-4 p-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <img src="/bimar_logo.png" alt="logo" className="w-25 h-25" />
-          <h1
-            className="text-xl font-semibold text-slate-800"
-            style={{ textAlign: "center" }}
-          >
+        <div className="flex items-center gap-3" style={{ height: "25px" }}>
+          <img
+            src="/bimar_logo.png"
+            alt="logo"
+            className="h-20 w-20 object-contain"
+          />
+          <h1 className="text-xl font-semibold text-slate-800">
             AD Sync Records
           </h1>
           <ResultCount count={totalCount} />
@@ -121,6 +133,8 @@ export default function ADUsersPage() {
         onSearch={handleSearch}
         defaultFilters={defaultFilters}
         isSearching={query.isFetching}
+        hiddenColumns={hiddenColumns}
+        onToggleColumn={handleToggleColumn}
       />
 
       {query.isLoading && <p className="text-sm text-slate-500">Loading…</p>}
@@ -132,7 +146,7 @@ export default function ADUsersPage() {
 
       {!query.isLoading && !query.isError && (
         <>
-          <ADUserTable users={users} />
+          <ADUserTable users={users} hiddenColumns={hiddenColumns} />
 
           <div className="flex items-center justify-center">
             <PaginationControls
