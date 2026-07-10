@@ -83,6 +83,11 @@ public class ADUserRepository : IADUserRepository
                 u.Department.Contains(term) ||
                 u.Title.Contains(term) ||
                 u.Manager.Contains(term) ||
+                u.EmployeeNumber.Contains(term) ||
+                u.MobilePhone.Contains(term) ||
+                u.ManagerEmployeeNumber.Contains(term) ||
+                u.State.Contains(term) ||
+                u.Country.Contains(term) ||
                 (u.DisplayName != null && u.DisplayName.Contains(term)));
         }
 

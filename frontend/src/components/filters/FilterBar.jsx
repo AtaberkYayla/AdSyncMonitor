@@ -48,7 +48,12 @@ const STATUS_OPTIONS = [
 ];
 
 function getDefaultDateRange() {
-  return { from: null, to: null };
+  const to = new Date();
+  to.setHours(23, 59, 59, 999);
+  const from = new Date();
+  from.setHours(0, 0, 0, 0);
+  from.setDate(from.getDate() - 7);
+  return { from: from.toISOString(), to: to.toISOString() };
 }
 
 function parseSortLevels(sortParam, legacySortBy, legacySortDirection) {
@@ -248,18 +253,14 @@ export default function FilterBar({
       onSubmit={handleSubmit}
     >
       <div>
-        <div className="flex w-full">
+        <div className="flex flex-wrap items-center gap-2.5">
           <TextFilter
             label="Search"
             variant="search"
             value={search}
             onChange={setSearch}
             placeholder='Try "Ahmet Yılmaz", a city, or a department...'
-            className="w-full"
           />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-200 pt-3 mt-3">
           <TextFilter
             label="Name"
             value={name}
@@ -272,7 +273,6 @@ export default function FilterBar({
             onChange={setSurName}
             pattern={NAME_PATTERN}
           />
-
           <TextFilter
             label="Employee No"
             value={employeeNumber}
@@ -280,7 +280,6 @@ export default function FilterBar({
             pattern={EMPLOYEE_NUMBER_PATTERN}
             maxLength={30}
           />
-
           <SelectFilter
             label="Action Type"
             value={actionType}

@@ -25,7 +25,7 @@ export default function TextFilter({
 
   if (variant === "search") {
     return (
-      <div className="relative flex-1 min-w-[220px]">
+      <div className="relative w-64">
         <svg
           width="16"
           height="16"
