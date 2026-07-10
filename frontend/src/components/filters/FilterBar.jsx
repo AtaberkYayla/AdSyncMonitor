@@ -5,6 +5,7 @@ import TextFilter from "./TextFilter";
 import ColumnVisibilityDropdown from "../ADUserTable/ColumnVisibilityDropdown";
 
 const NAME_PATTERN = /^[a-zA-ZçÇğĞıİöÖşŞüÜ\s-]*$/;
+const EMPLOYEE_NUMBER_PATTERN = /^[0-9]*$/;
 
 const SORT_OPTIONS = [
   { value: "CreateTime", label: "Create Time" },
@@ -90,10 +91,13 @@ export default function FilterBar({
   const [search, setSearch] = useState(defaultFilters.search ?? null);
   const [name, setName] = useState(defaultFilters.name ?? null);
   const [surName, setSurName] = useState(defaultFilters.surName ?? null);
+  const [employeeNumber, setEmployeeNumber] = useState(
+    defaultFilters.employeeNumber ?? null,
+  );
   const [actionType, setActionType] = useState(
     defaultFilters.actionType ?? null,
   );
-  const [status, setStatus] = useState(defaultFilters.status ?? "New");
+  const [status, setStatus] = useState(defaultFilters.status ?? "");
   const [dateRange, setDateRange] = useState(
     defaultFilters.createTimeFrom && defaultFilters.createTimeTo
       ? { from: defaultFilters.createTimeFrom, to: defaultFilters.createTimeTo }
@@ -107,11 +111,26 @@ export default function FilterBar({
     ),
   );
 
+  function normalizeStatusValue(value) {
+    if (value === null || value === undefined) return undefined;
+    const normalized = String(value).trim();
+    if (!normalized) return undefined;
+    return ["All", "All States", "All statuses", "All status"].includes(
+      normalized,
+    )
+      ? undefined
+      : normalized;
+  }
+
   function compileFilters(overrides = {}) {
     const eff = {
       search: overrides.search !== undefined ? overrides.search : search,
       name: overrides.name !== undefined ? overrides.name : name,
       surName: overrides.surName !== undefined ? overrides.surName : surName,
+      employeeNumber:
+        overrides.employeeNumber !== undefined
+          ? overrides.employeeNumber
+          : employeeNumber,
       actionType:
         overrides.actionType !== undefined ? overrides.actionType : actionType,
       status: overrides.status !== undefined ? overrides.status : status,
@@ -125,8 +144,9 @@ export default function FilterBar({
       search: eff.search?.trim() || undefined,
       name: eff.name?.trim() || undefined,
       surName: eff.surName?.trim() || undefined,
+      employeeNumber: eff.employeeNumber?.trim() || undefined,
       actionType: eff.actionType || undefined,
-      status: eff.status || undefined,
+      status: normalizeStatusValue(eff.status),
       createTimeFrom: eff.dateRange?.from || undefined,
       createTimeTo: eff.dateRange?.to || undefined,
       sort: compileSortString(eff.sortLevels),
@@ -199,8 +219,9 @@ export default function FilterBar({
     setSearch(null);
     setName(null);
     setSurName(null);
+    setEmployeeNumber(null);
     setActionType(null);
-    setStatus("New");
+    setStatus("");
     setDateRange(getDefaultDateRange());
     setSortLevels(defaultSort);
 
@@ -208,8 +229,9 @@ export default function FilterBar({
       search: null,
       name: null,
       surName: null,
+      employeeNumber: null,
       actionType: null,
-      status: "New",
+      status: "",
       dateRange: getDefaultDateRange(),
       sortLevels: defaultSort,
     });
@@ -226,15 +248,18 @@ export default function FilterBar({
       onSubmit={handleSubmit}
     >
       <div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex w-full">
           <TextFilter
             label="Search"
             variant="search"
             value={search}
             onChange={setSearch}
             placeholder='Try "Ahmet Yılmaz", a city, or a department...'
+            className="w-full"
           />
+        </div>
 
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-200 pt-3 mt-3">
           <TextFilter
             label="Name"
             value={name}
@@ -246,6 +271,14 @@ export default function FilterBar({
             value={surName}
             onChange={setSurName}
             pattern={NAME_PATTERN}
+          />
+
+          <TextFilter
+            label="Employee No"
+            value={employeeNumber}
+            onChange={setEmployeeNumber}
+            pattern={EMPLOYEE_NUMBER_PATTERN}
+            maxLength={30}
           />
 
           <SelectFilter
@@ -263,6 +296,7 @@ export default function FilterBar({
             placeholder="All statuses"
           />
         </div>
+
         <p className="mt-1 text-xs text-slate-400">
           Search looks across Name, SurName, City, Office, Company, Department,
           Title, and Manager.
