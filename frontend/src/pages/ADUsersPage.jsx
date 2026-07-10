@@ -7,7 +7,10 @@ import PaginationControls from "../components/Pagination/PaginationControls";
 import PrevNextButtons from "../components/Pagination/PrevNextButtons";
 import PageSizeSelector from "../components/Pagination/PageSizeSelector";
 import ResultCount from "../components/Pagination/ResultCount";
-import { DEFAULT_HIDDEN_COLUMN_KEYS } from "../config/tableColumns";
+import {
+  DEFAULT_HIDDEN_COLUMN_KEYS,
+  DEFAULT_VISIBLE_TABLE_WIDTH,
+} from "../config/tableColumns";
 
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_SORT_BY = "CreateTime";
@@ -44,6 +47,25 @@ function buildSearchParams(filters, pageSize) {
 
   return params;
 }
+
+/**
+ * Reads the *primary* (first-level) sort out of the URL, whether it's
+ * expressed via the newer multi-level `sort=Field:dir,Field2:dir2` param
+ * or the older `sortBy`/`sortDirection` pair.
+ */
+function getPrimarySort(searchParams) {
+  const sortParam = searchParams.get("sort");
+  if (sortParam) {
+    const [first] = sortParam.split(",");
+    const [field, direction] = first.split(":");
+    return { field, direction: direction === "asc" ? "asc" : "desc" };
+  }
+  return {
+    field: searchParams.get("sortBy") ?? DEFAULT_SORT_BY,
+    direction: searchParams.get("sortDirection") === "asc" ? "asc" : "desc",
+  };
+}
+
 export default function ADUsersPage() {
   const [searchParams] = useSearchParams();
   const { page: pageParam } = useParams();
@@ -95,6 +117,22 @@ export default function ADUsersPage() {
     navigate(`/adusers/1?${params.toString()}`);
   };
 
+  // Clicking the CreateTime column header always makes CreateTime the
+  // sole (primary) sort — standard "click a header to sort by it"
+  // behavior, taking over from whatever FilterBar's sort UI had set.
+  const primarySort = getPrimarySort(searchParams);
+  const createTimeSortDirection =
+    primarySort.field === "CreateTime" ? primarySort.direction : undefined;
+
+  const handleToggleCreateTimeSort = () => {
+    const nextDirection = createTimeSortDirection === "desc" ? "asc" : "desc";
+    const params = new URLSearchParams(searchParams);
+    params.set("sort", `CreateTime:${nextDirection}`);
+    params.delete("sortBy");
+    params.delete("sortDirection");
+    navigate(`/adusers/1?${params.toString()}`);
+  };
+
   const users = query.data?.items ?? [];
   const totalCount = query.data?.totalCount;
   const currentPage = query.data?.page ?? page;
@@ -128,14 +166,16 @@ export default function ADUsersPage() {
         </div>
       </div>
 
-      <FilterBar
-        key={searchParams.toString()}
-        onSearch={handleSearch}
-        defaultFilters={defaultFilters}
-        isSearching={query.isFetching}
-        hiddenColumns={hiddenColumns}
-        onToggleColumn={handleToggleColumn}
-      />
+      <div style={{ width: DEFAULT_VISIBLE_TABLE_WIDTH }}>
+        <FilterBar
+          key={searchParams.toString()}
+          onSearch={handleSearch}
+          defaultFilters={defaultFilters}
+          isSearching={query.isFetching}
+          hiddenColumns={hiddenColumns}
+          onToggleColumn={handleToggleColumn}
+        />
+      </div>
 
       {query.isLoading && <p className="text-sm text-slate-500">Loading…</p>}
       {query.isError && (
@@ -146,7 +186,12 @@ export default function ADUsersPage() {
 
       {!query.isLoading && !query.isError && (
         <>
-          <ADUserTable users={users} hiddenColumns={hiddenColumns} />
+          <ADUserTable
+            users={users}
+            hiddenColumns={hiddenColumns}
+            createTimeSortDirection={createTimeSortDirection}
+            onToggleCreateTimeSort={handleToggleCreateTimeSort}
+          />
 
           <div className="flex items-center justify-center">
             <PaginationControls

@@ -59,19 +59,31 @@ public class ADUserRepository : IADUserRepository
         {
             query = query.Where(u => u.SurName.Contains(queryParams.SurName));
         }
+
+        // Covers every column that can appear in the table, including the
+        // ones hidden by default and revealed via the Columns dropdown on
+        // the frontend — otherwise Search silently misses them.
+        // UpdateTime is intentionally excluded (it's a date, not free text).
         if (!string.IsNullOrWhiteSpace(queryParams.Search))
         {
             var term = queryParams.Search;
             query = query.Where(u =>
                 u.Name.Contains(term) ||
+                (u.SecondName != null && u.SecondName.Contains(term)) ||
+                u.NameTercih.Contains(term) ||
                 u.SurName.Contains(term) ||
+                (u.SecondSurName != null && u.SecondSurName.Contains(term)) ||
+                u.SurNameTercih.Contains(term) ||
                 u.City.Contains(term) ||
                 u.Office.Contains(term) ||
                 u.Company.Contains(term) ||
                 u.Department.Contains(term) ||
                 u.Title.Contains(term) ||
+                u.MobilePhone.Contains(term) ||
+                u.Country.Contains(term) ||
                 u.Manager.Contains(term) ||
-                (u.DisplayName != null && u.DisplayName.Contains(term)));
+                (u.DisplayName != null && u.DisplayName.Contains(term)) ||
+                (u.ReferenceGuid != null && u.ReferenceGuid.Contains(term)));
         }
 
         var sortLevels = ParseSortLevels(queryParams);
