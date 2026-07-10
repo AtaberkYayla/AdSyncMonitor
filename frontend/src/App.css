@@ -1,3 +1,19 @@
+.custom-table{
+  width: 1300px;
+  max-width: 1300px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.custom-table th,
+.custom-table td {
+  overflow-wrap:break-word;
+  word-wrap: break-word;
+  white-space: normal;
+  padding: 8px;
+  border:1px solid #ddd
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
