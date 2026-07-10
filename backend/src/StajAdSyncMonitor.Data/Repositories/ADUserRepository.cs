@@ -28,10 +28,18 @@ public class ADUserRepository : IADUserRepository
     {
         var query = _db.ADUsers.AsNoTracking().AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(queryParams.Status) &&
-    !string.Equals(queryParams.Status, "All", StringComparison.OrdinalIgnoreCase))
+        if (!string.IsNullOrWhiteSpace(queryParams.Status))
         {
-            query = query.Where(u => u.Status == queryParams.Status);
+            var statusFilter = queryParams.Status.Trim();
+            var isAllStatusValue = string.Equals(statusFilter, "All", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(statusFilter, "All States", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(statusFilter, "All statuses", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(statusFilter, "All status", StringComparison.OrdinalIgnoreCase);
+
+            if (!isAllStatusValue)
+            {
+                query = query.Where(u => u.Status == statusFilter);
+            }
         }
 
 
@@ -75,6 +83,11 @@ public class ADUserRepository : IADUserRepository
                 u.Department.Contains(term) ||
                 u.Title.Contains(term) ||
                 u.Manager.Contains(term) ||
+                u.EmployeeNumber.Contains(term) ||
+                u.MobilePhone.Contains(term) ||
+                u.ManagerEmployeeNumber.Contains(term) ||
+                u.State.Contains(term) ||
+                u.Country.Contains(term) ||
                 (u.DisplayName != null && u.DisplayName.Contains(term)));
         }
 

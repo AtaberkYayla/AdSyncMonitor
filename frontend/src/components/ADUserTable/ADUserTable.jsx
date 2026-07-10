@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { formatDate } from "../../utils/formatDate";
 import ActionTypeBadge from "./ActionTypeBadge";
 import StatusBadge from "./StatusBadge";
-import { COLUMN_CONFIG } from "../../config/tableColumns";
+import {
+  COLUMN_CONFIG,
+  DEFAULT_VISIBLE_TABLE_WIDTH,
+} from "../../config/tableColumns";
 
 function renderCellValue(col, user) {
   const value = user[col.key];
@@ -19,10 +22,44 @@ function renderCellValue(col, user) {
   }
 }
 
+/** Small chevron that flips to indicate asc/desc; dim/neutral when this column isn't the active sort. */
+function SortArrow({ direction }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 20 20"
+      fill="none"
+      className={`h-3 w-3 shrink-0 transition-transform ${
+        direction === "asc" ? "rotate-180" : ""
+      } ${direction ? "text-slate-800" : "text-slate-300"}`}
+      aria-hidden="true"
+    >
+      <path
+        d="M5 8L10 13L15 8"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /**
- * @param {{ users: object[], hiddenColumns?: string[] }} props
+ * @param {{
+ *   users: object[],
+ *   hiddenColumns?: string[],
+ *   createTimeSortDirection?: 'asc' | 'desc',
+ *   onToggleCreateTimeSort?: () => void
+ * }} props
  */
-export default function ADUserTable({ users = [], hiddenColumns = [] }) {
+export default function ADUserTable({
+  users = [],
+  hiddenColumns = [],
+  createTimeSortDirection,
+  onToggleCreateTimeSort,
+}) {
   const scrollRef = useRef(null);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -51,9 +88,16 @@ export default function ADUserTable({ users = [], hiddenColumns = [] }) {
   }, [users]);
 
   const hiddenSet = new Set(hiddenColumns);
-  const visibleColumns = COLUMN_CONFIG.filter(
-    (col) => !col.alwaysHidden && !hiddenSet.has(col.key),
+  const baseColumns = COLUMN_CONFIG.filter(
+    (col) => !col.toggleable && !col.alwaysHidden,
   );
+  const revealedToggleableColumns = COLUMN_CONFIG.filter(
+    (col) => col.toggleable && !hiddenSet.has(col.key),
+  );
+  // Revealed columns always land at the far right, after every base
+  // column (e.g. SecondName appears after TermDate, not next to Name),
+  // regardless of where they sit in the DB column order.
+  const visibleColumns = [...baseColumns, ...revealedToggleableColumns];
 
   if (users.length === 0) {
     return (
@@ -68,18 +112,30 @@ export default function ADUserTable({ users = [], hiddenColumns = [] }) {
       <div
         ref={scrollRef}
         className="overflow-x-auto overflow-y-visible rounded-lg border border-slate-200"
+        style={{ width: DEFAULT_VISIBLE_TABLE_WIDTH }}
       >
-        <table className="min-w-[1200px] divide-y divide-slate-200 text-sm">
+        <table className="table-fixed divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50">
             <tr>
               {visibleColumns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
-                  className="whitespace-normal break-words px-4 py-3 text-left font-medium text-slate-600"
+                  className="whitespace-normal break-words px-4 py-3 text-left font-bold text-slate-600"
                   style={{ width: col.width || "auto" }}
                 >
-                  {col.label}
+                  {col.key === "createTime" ? (
+                    <button
+                      type="button"
+                      onClick={onToggleCreateTimeSort}
+                      className="flex items-center gap-1 font-bold text-slate-600 hover:text-slate-900"
+                    >
+                      {col.label}
+                      <SortArrow direction={createTimeSortDirection} />
+                    </button>
+                  ) : (
+                    col.label
+                  )}
                 </th>
               ))}
             </tr>
@@ -94,11 +150,7 @@ export default function ADUserTable({ users = [], hiddenColumns = [] }) {
                   <td
                     key={col.key}
                     className={`whitespace-normal break-words px-4 py-3 ${
-                      col.emphasize
-                        ? "font-semibold text-slate-800"
-                        : col.muted
-                          ? "text-slate-500"
-                          : "text-slate-600"
+                      col.muted ? "text-slate-500" : "text-slate-600"
                     }`}
                   >
                     {renderCellValue(col, user)}

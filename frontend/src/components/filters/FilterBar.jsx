@@ -97,12 +97,17 @@ export default function FilterBar({
   const [actionType, setActionType] = useState(
     defaultFilters.actionType ?? null,
   );
-  const [status, setStatus] = useState(defaultFilters.status ?? "New");
-  const [dateRange, setDateRange] = useState(
-    defaultFilters.createTimeFrom && defaultFilters.createTimeTo
-      ? { from: defaultFilters.createTimeFrom, to: defaultFilters.createTimeTo }
-      : getDefaultDateRange(),
-  );
+  const [status, setStatus] = useState(defaultFilters.status ?? "");
+  const [dateRange, setDateRange] = useState(() => {
+    if (defaultFilters.dateAll) return { from: null, to: null };
+    if (defaultFilters.createTimeFrom && defaultFilters.createTimeTo) {
+      return {
+        from: defaultFilters.createTimeFrom,
+        to: defaultFilters.createTimeTo,
+      };
+    }
+    return getDefaultDateRange();
+  });
   const [sortLevels, setSortLevels] = useState(() =>
     parseSortLevels(
       defaultFilters.sort,
@@ -110,6 +115,17 @@ export default function FilterBar({
       defaultFilters.sortDirection,
     ),
   );
+
+  function normalizeStatusValue(value) {
+    if (value === null || value === undefined) return undefined;
+    const normalized = String(value).trim();
+    if (!normalized) return undefined;
+    return ["All", "All States", "All statuses", "All status"].includes(
+      normalized,
+    )
+      ? undefined
+      : normalized;
+  }
 
   function compileFilters(overrides = {}) {
     const eff = {
@@ -129,15 +145,18 @@ export default function FilterBar({
         overrides.sortLevels !== undefined ? overrides.sortLevels : sortLevels,
     };
 
+    const isAllTime = !eff.dateRange?.from && !eff.dateRange?.to;
+
     return {
       search: eff.search?.trim() || undefined,
       name: eff.name?.trim() || undefined,
       surName: eff.surName?.trim() || undefined,
       employeeNumber: eff.employeeNumber?.trim() || undefined,
       actionType: eff.actionType || undefined,
-      status: eff.status || undefined,
+      status: normalizeStatusValue(eff.status),
       createTimeFrom: eff.dateRange?.from || undefined,
       createTimeTo: eff.dateRange?.to || undefined,
+      dateAll: isAllTime || undefined,
       sort: compileSortString(eff.sortLevels),
     };
   }
@@ -210,7 +229,7 @@ export default function FilterBar({
     setSurName(null);
     setEmployeeNumber(null);
     setActionType(null);
-    setStatus("New");
+    setStatus("");
     setDateRange(getDefaultDateRange());
     setSortLevels(defaultSort);
 
@@ -220,7 +239,7 @@ export default function FilterBar({
       surName: null,
       employeeNumber: null,
       actionType: null,
-      status: "New",
+      status: "",
       dateRange: getDefaultDateRange(),
       sortLevels: defaultSort,
     });
