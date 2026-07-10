@@ -67,7 +67,7 @@ export default function ADUserTable({ users = [], hiddenColumns = [] }) {
     <div className="relative">
       <div
         ref={scrollRef}
-        className="overflow-x-auto overflow-y-visible rounded-lg border border-slate-200"
+        className="inline-block overflow-x-auto overflow-y-visible rounded-lg border border-slate-200"
       >
         <table className="min-w-[1200px] divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50">
