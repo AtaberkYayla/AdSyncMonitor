@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { TOGGLEABLE_COLUMNS } from "../../config/tableColumns";
 
 /**
- * @param {{ hiddenColumns: string[], onToggleColumn: (key: string) => void }} props
+ * @param {{ hiddenColumns: string[], onToggleColumn: (key: string) => void, onSelectAllColumns?: () => void, onDeselectAllColumns?: () => void }} props
  */
 export default function ColumnVisibilityDropdown({
   hiddenColumns,
   onToggleColumn,
+  onSelectAllColumns = () => {},
+  onDeselectAllColumns = () => {},
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
@@ -28,6 +30,7 @@ export default function ColumnVisibilityDropdown({
   const hiddenCount = TOGGLEABLE_COLUMNS.filter((col) =>
     hiddenSet.has(col.key),
   ).length;
+  const allSelected = hiddenCount === 0;
 
   return (
     <div className="relative" ref={containerRef}>
@@ -62,6 +65,14 @@ export default function ColumnVisibilityDropdown({
 
       {open && (
         <div className="absolute right-0 z-30 mt-2 w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+          <button
+            type="button"
+            onClick={allSelected ? onDeselectAllColumns : onSelectAllColumns}
+            className="mb-1 w-full rounded-md px-2 py-1.5 text-left text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            {allSelected ? "Deselect All" : "Select All"}
+          </button>
+          <div className="mb-1 border-t border-slate-200" />
           {TOGGLEABLE_COLUMNS.map((col) => (
             <label
               key={col.key}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import DateRangeFilter from "./DateRangeFilter";
+import { PRESETS, computeRange } from "../../utils/dateRangePresets";
 import SelectFilter from "./SelectFilter";
 import TextFilter from "./TextFilter";
 import ColumnVisibilityDropdown from "../ADUserTable/ColumnVisibilityDropdown";
@@ -48,7 +49,8 @@ const STATUS_OPTIONS = [
 ];
 
 function getDefaultDateRange() {
-  return { from: null, to: null };
+  const lastWeekPreset = PRESETS.find((preset) => preset.key === "1w");
+  return computeRange(lastWeekPreset);
 }
 
 function parseSortLevels(sortParam, legacySortBy, legacySortDirection) {
@@ -80,6 +82,8 @@ function compileSortString(levels) {
  * @param {Object} [props.defaultFilters]
  * @param {string[]} [props.hiddenColumns] - keys of table columns currently hidden
  * @param {(key: string) => void} [props.onToggleColumn] - toggles a column's visibility
+ * @param {() => void} [props.onSelectAllColumns] - reveals every toggleable column
+ * @param {() => void} [props.onDeselectAllColumns] - hides every toggleable column
  */
 export default function FilterBar({
   onSearch,
@@ -87,6 +91,8 @@ export default function FilterBar({
   isSearching = false,
   hiddenColumns = [],
   onToggleColumn = () => {},
+  onSelectAllColumns = () => {},
+  onDeselectAllColumns = () => {},
 }) {
   const [search, setSearch] = useState(defaultFilters.search ?? null);
   const [name, setName] = useState(defaultFilters.name ?? null);
@@ -317,6 +323,8 @@ export default function FilterBar({
           <ColumnVisibilityDropdown
             hiddenColumns={hiddenColumns}
             onToggleColumn={onToggleColumn}
+            onSelectAllColumns={onSelectAllColumns}
+            onDeselectAllColumns={onDeselectAllColumns}
           />
         </div>
 

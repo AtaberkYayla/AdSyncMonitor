@@ -9,10 +9,11 @@ import PageSizeSelector from "../components/Pagination/PageSizeSelector";
 import ResultCount from "../components/Pagination/ResultCount";
 import {
   DEFAULT_HIDDEN_COLUMN_KEYS,
-  DEFAULT_VISIBLE_TABLE_WIDTH,
+  TOGGLEABLE_COLUMNS,
+  getVisibleColumns,
 } from "../config/tableColumns";
 import ThemeToggle from "../components/theme/ThemeToggle";
-// import { DEFAULT_HIDDEN_COLUMN_KEYS } from "../config/tableColumns";
+import { exportUsersToExcel } from "../utils/exportToExcel";
 
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_SORT_BY = "CreateTime";
@@ -92,6 +93,10 @@ export default function ADUsersPage() {
     );
   };
 
+  const handleSelectAllColumns = () => setHiddenColumns([]);
+  const handleDeselectAllColumns = () =>
+    setHiddenColumns(TOGGLEABLE_COLUMNS.map((col) => col.key));
+
   const defaultFilters = useMemo(
     () => buildFilterQueryParams(searchParams),
     [searchParams],
@@ -145,8 +150,12 @@ export default function ADUsersPage() {
   const currentPage = query.data?.page ?? page;
   const totalPages = query.data?.totalPages ?? 1;
 
+  const handleExportToExcel = () => {
+    exportUsersToExcel(users, getVisibleColumns(hiddenColumns), currentPage);
+  };
+
   return (
-    <div className="mx-auto max-w-[1800px] space-y-4 p-6">
+    <div className="mx-auto max-w-[1900px] space-y-4 p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3" style={{ height: "25px" }}>
           <img
@@ -162,6 +171,14 @@ export default function ADUsersPage() {
 
         <div className="flex items-center gap-3">
           <ThemeToggle />
+          <button
+            type="button"
+            onClick={handleExportToExcel}
+            disabled={users.length === 0}
+            className="rounded-full border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-white"
+          >
+            Export to Excel
+          </button>
           <PageSizeSelector
             pageSize={pageSize}
             onPageSizeChange={handlePageSizeChange}
@@ -174,7 +191,7 @@ export default function ADUsersPage() {
         </div>
       </div>
 
-      <div style={{ width: DEFAULT_VISIBLE_TABLE_WIDTH }}>
+      <div className="w-full">
         <FilterBar
           key={searchParams.toString()}
           onSearch={handleSearch}
@@ -182,6 +199,8 @@ export default function ADUsersPage() {
           isSearching={query.isFetching}
           hiddenColumns={hiddenColumns}
           onToggleColumn={handleToggleColumn}
+          onSelectAllColumns={handleSelectAllColumns}
+          onDeselectAllColumns={handleDeselectAllColumns}
         />
       </div>
 

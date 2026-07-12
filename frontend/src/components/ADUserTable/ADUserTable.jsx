@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react";
 import { formatDate } from "../../utils/formatDate";
 import ActionTypeBadge from "./ActionTypeBadge";
 import StatusBadge from "./StatusBadge";
 import {
-  COLUMN_CONFIG,
   DEFAULT_VISIBLE_TABLE_WIDTH,
+  getVisibleColumns,
 } from "../../config/tableColumns";
 
 function renderCellValue(col, user) {
@@ -60,44 +59,10 @@ export default function ADUserTable({
   createTimeSortDirection,
   onToggleCreateTimeSort,
 }) {
-  const scrollRef = useRef(null);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-
-  useEffect(() => {
-    const node = scrollRef.current;
-    if (!node) return undefined;
-
-    function updateScrollHints() {
-      const { scrollWidth, clientWidth, scrollLeft } = node;
-      // Small tolerance to avoid flicker from sub-pixel rounding.
-      setCanScrollRight(scrollWidth - clientWidth - scrollLeft > 1);
-      setCanScrollLeft(scrollLeft > 1);
-    }
-
-    updateScrollHints();
-    node.addEventListener("scroll", updateScrollHints, { passive: true });
-
-    const resizeObserver = new ResizeObserver(updateScrollHints);
-    resizeObserver.observe(node);
-
-    return () => {
-      node.removeEventListener("scroll", updateScrollHints);
-      resizeObserver.disconnect();
-    };
-  }, [users]);
-
-  const hiddenSet = new Set(hiddenColumns);
-  const baseColumns = COLUMN_CONFIG.filter(
-    (col) => !col.toggleable && !col.alwaysHidden,
-  );
-  const revealedToggleableColumns = COLUMN_CONFIG.filter(
-    (col) => col.toggleable && !hiddenSet.has(col.key),
-  );
-  // Revealed columns always land at the far right, after every base
-  // column (e.g. SecondName appears after TermDate, not next to Name),
-  // regardless of where they sit in the DB column order.
-  const visibleColumns = [...baseColumns, ...revealedToggleableColumns];
+  // Revealed toggleable columns always land at the far right, after every
+  // base column (e.g. SecondName appears after TermDate, not next to
+  // Name), regardless of where they sit in the DB column order.
+  const visibleColumns = getVisibleColumns(hiddenColumns);
 
   if (users.length === 0) {
     return (
@@ -108,73 +73,56 @@ export default function ADUserTable({
   }
 
   return (
-    <div className="relative">
-      <div
-        ref={scrollRef}
-        className="overflow-x-auto overflow-y-visible rounded-lg border border-slate-200"
-        style={{ width: DEFAULT_VISIBLE_TABLE_WIDTH }}
+    <div className="w-full overflow-x-auto overflow-y-visible rounded-lg border border-slate-200">
+      <table
+        className="w-full table-fixed divide-y divide-slate-200 text-sm"
+        style={{ minWidth: DEFAULT_VISIBLE_TABLE_WIDTH }}
       >
-        <table className="table-fixed divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50">
-            <tr>
+        <thead className="bg-slate-50">
+          <tr>
+            {visibleColumns.map((col) => (
+              <th
+                key={col.key}
+                scope="col"
+                className="whitespace-normal break-words px-4 py-3 text-left font-bold text-slate-600"
+                style={{ width: col.width || "auto" }}
+              >
+                {col.key === "createTime" ? (
+                  <button
+                    type="button"
+                    onClick={onToggleCreateTimeSort}
+                    className="flex items-center gap-1 font-bold text-slate-600 hover:text-slate-900"
+                  >
+                    {col.label}
+                    <SortArrow direction={createTimeSortDirection} />
+                  </button>
+                ) : (
+                  col.label
+                )}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 bg-white">
+          {users.map((user) => (
+            <tr
+              key={user.id}
+              className="group even:bg-slate-100 hover:bg-slate-200"
+            >
               {visibleColumns.map((col) => (
-                <th
+                <td
                   key={col.key}
-                  scope="col"
-                  className="whitespace-normal break-words px-4 py-3 text-left font-bold text-slate-600"
-                  style={{ width: col.width || "auto" }}
+                  className={`whitespace-normal break-words px-4 py-3 ${
+                    col.muted ? "text-slate-500" : "text-slate-600"
+                  }`}
                 >
-                  {col.key === "createTime" ? (
-                    <button
-                      type="button"
-                      onClick={onToggleCreateTimeSort}
-                      className="flex items-center gap-1 font-bold text-slate-600 hover:text-slate-900"
-                    >
-                      {col.label}
-                      <SortArrow direction={createTimeSortDirection} />
-                    </button>
-                  ) : (
-                    col.label
-                  )}
-                </th>
+                  {renderCellValue(col, user)}
+                </td>
               ))}
             </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
-            {users.map((user) => (
-              <tr
-                key={user.id}
-                className="group even:bg-slate-100 hover:bg-slate-200"
-              >
-                {visibleColumns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={`whitespace-normal break-words px-4 py-3 ${
-                      col.muted ? "text-slate-500" : "text-slate-600"
-                    }`}
-                  >
-                    {renderCellValue(col, user)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {canScrollLeft && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-8 rounded-l-lg bg-gradient-to-r from-slate-900/10 to-transparent"
-        />
-      )}
-
-      {canScrollRight && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 rounded-r-lg bg-gradient-to-l from-slate-900/10 to-transparent"
-        />
-      )}
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

@@ -9,5 +9,6 @@ export function useAdUsers(queryParams) {
     queryKey: ["adusers", queryParams],
     queryFn: () => getAdUsers(queryParams),
     keepPreviousData: true,
+    refetchInterval: 30000,
   });
 }
