@@ -56,7 +56,7 @@ export const COLUMN_CONFIG = [
     width: "14ch",
   },
   { key: "state", label: "State", type: "text", width: "14ch" },
-  { key: "title", label: "Title", type: "text", width: "38ch" },
+  { key: "title", label: "Title", type: "text", width: "26ch" },
   {
     key: "mobilePhone",
     label: "MobilePhone",
@@ -89,7 +89,7 @@ export const COLUMN_CONFIG = [
     label: "CreateTime",
     type: "date",
     muted: true,
-    width: "12ch",
+    width: "19ch",
   },
   {
     key: "updateTime",
@@ -97,7 +97,7 @@ export const COLUMN_CONFIG = [
     type: "date",
     muted: true,
     toggleable: true,
-    width: "12ch",
+    width: "19ch",
   },
   {
     key: "displayName",
@@ -113,7 +113,7 @@ export const COLUMN_CONFIG = [
     toggleable: true,
     width: "26ch",
   },
-  { key: "termDate", label: "TermDate", type: "text", width: "10ch" },
+  { key: "termDate", label: "TermDate", type: "text", width: "14ch" },
 ];
 
 export const DEFAULT_HIDDEN_COLUMN_KEYS = COLUMN_CONFIG.filter(
