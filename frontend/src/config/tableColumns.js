@@ -5,6 +5,14 @@
 // fixed-format fields (Status, ActionType, City, the *Num columns, dates)
 // stay tight while Office/Title/Company get the larger sizes Özgür Bey
 // asked for.
+// Reserved for the row-detail eye icon, which renders in its own
+// header-less column ahead of Name (see ADUserTable.jsx). Its 4ch, plus
+// the 4ch added to Status/ActionType below so their pill badges stop
+// crowding the next column, are both funded by shaving 1ch each off
+// Office, Company, Title, and CreateTime (the widest base columns) per
+// ch borrowed — so the table's total pixel width stays unchanged.
+export const ACTION_COLUMN_WIDTH_PX = 32;
+
 export const COLUMN_CONFIG = [
   { key: "name", label: "Name", type: "text", width: "12ch" },
   {
@@ -38,17 +46,19 @@ export const COLUMN_CONFIG = [
   },
   // ActionType/Status pulled up here (right after the name columns) so
   // they land in the first few table columns and are visible without
-  // scrolling, per Özgür Bey's request.
-  { key: "status", label: "Status", type: "status", width: "10ch" },
+  // scrolling, per Özgür Bey's request. Widened past their pill badges'
+  // own padding (Status's "Completed" is the longest value) so the
+  // badges get breathing room instead of crowding the next column.
+  { key: "status", label: "Status", type: "status", width: "13ch" },
   {
     key: "actionType",
     label: "ActionType",
     type: "actionType",
-    width: "10ch",
+    width: "11ch",
   },
   { key: "city", label: "City", type: "text", width: "9ch" },
-  { key: "office", label: "Office", type: "text", width: "26ch" },
-  { key: "company", label: "Company", type: "text", width: "26ch" },
+  { key: "office", label: "Office", type: "text", width: "24ch" },
+  { key: "company", label: "Company", type: "text", width: "24ch" },
   {
     key: "department",
     label: "Department",
@@ -56,7 +66,7 @@ export const COLUMN_CONFIG = [
     width: "14ch",
   },
   { key: "state", label: "State", type: "text", width: "14ch" },
-  { key: "title", label: "Title", type: "text", width: "26ch" },
+  { key: "title", label: "Title", type: "text", width: "24ch" },
   {
     key: "mobilePhone",
     label: "MobilePhone",
@@ -89,7 +99,7 @@ export const COLUMN_CONFIG = [
     label: "CreateTime",
     type: "date",
     muted: true,
-    width: "19ch",
+    width: "17ch",
   },
   {
     key: "updateTime",
