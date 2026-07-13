@@ -11,6 +11,20 @@
   --color-accent-text: #FFFFFF;
   --color-table-zebra: #BFDCF5;
   --color-table-hover: #D8DEE3;
+
+  /* Status/ActionType pill badges (emerald=Completed/Insert, rose=Error/Delete, amber=Modify, sky=New) */
+  --badge-success-bg: #ECFDF5;
+  --badge-success-text: #047857;
+  --badge-success-ring: rgb(5 150 105 / 20%);
+  --badge-danger-bg: #FFF1F2;
+  --badge-danger-text: #BE123C;
+  --badge-danger-ring: rgb(225 29 72 / 20%);
+  --badge-warning-bg: #FFFBEB;
+  --badge-warning-text: #B45309;
+  --badge-warning-ring: rgb(217 119 6 / 20%);
+  --badge-info-bg: #F0F9FF;
+  --badge-info-text: #0369A1;
+  --badge-info-ring: rgb(2 132 199 / 20%);
 }
 
 [data-theme="dark"] {
@@ -26,6 +40,19 @@
   --color-accent-text: #06121C;
   --color-table-zebra: #1C3247;
   --color-table-hover: #3A4550;
+
+  --badge-success-bg: #113328;
+  --badge-success-text: #34D399;
+  --badge-success-ring: rgb(52 211 153 / 35%);
+  --badge-danger-bg: #3A1620;
+  --badge-danger-text: #FB7185;
+  --badge-danger-ring: rgb(251 113 133 / 35%);
+  --badge-warning-bg: #3A2A0F;
+  --badge-warning-text: #FBBF24;
+  --badge-warning-ring: rgb(251 191 36 / 35%);
+  --badge-info-bg: #0F2A3A;
+  --badge-info-text: #38BDF8;
+  --badge-info-ring: rgb(56 189 248 / 35%);
 
   color-scheme: dark;
 }
@@ -96,6 +123,24 @@ body {
 .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--color-border) !important;
 }
+
+/* ===== Status/ActionType badges ===== */
+
+.bg-emerald-50 { background-color: var(--badge-success-bg) !important; }
+.text-emerald-700 { color: var(--badge-success-text) !important; }
+.ring-emerald-600\/20 { --tw-ring-color: var(--badge-success-ring) !important; }
+
+.bg-rose-50 { background-color: var(--badge-danger-bg) !important; }
+.text-rose-700 { color: var(--badge-danger-text) !important; }
+.ring-rose-600\/20 { --tw-ring-color: var(--badge-danger-ring) !important; }
+
+.bg-amber-50 { background-color: var(--badge-warning-bg) !important; }
+.text-amber-700 { color: var(--badge-warning-text) !important; }
+.ring-amber-600\/20 { --tw-ring-color: var(--badge-warning-ring) !important; }
+
+.bg-sky-50 { background-color: var(--badge-info-bg) !important; }
+.text-sky-700 { color: var(--badge-info-text) !important; }
+.ring-sky-600\/20 { --tw-ring-color: var(--badge-info-ring) !important; }
 
 /* ===== Focus ring ===== */
 
