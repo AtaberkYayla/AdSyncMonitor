@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import * as XLSX from "xlsx-js-style";
 import { formatDate } from "./formatDate";
 import { ACTION_TYPE_CONFIG } from "../config/actionTypeConfig";
 
@@ -15,6 +15,22 @@ function getExportCellValue(col, user) {
   }
 }
 
+function getAutoFitColumnWidths(rows, visibleColumns) {
+  const MIN_WIDTH = 8;
+  const MAX_WIDTH = 60;
+
+  return visibleColumns.map((col) => {
+    const headerLength = String(col.label ?? "").length;
+    const maxDataLength = rows.reduce((max, row) => {
+      const cellLength = String(row[col.label] ?? "").length;
+      return Math.max(max, cellLength);
+    }, 0);
+
+    const width = Math.max(headerLength, maxDataLength) + 2;
+    return { wch: Math.min(Math.max(width, MIN_WIDTH), MAX_WIDTH) };
+  });
+}
+
 /**
  * @param {object[]} users - rows currently loaded on screen
  * @param {object[]} visibleColumns - COLUMN_CONFIG entries currently shown, in table order
@@ -27,9 +43,21 @@ export function exportUsersToExcel(users, visibleColumns, page) {
     ),
   );
 
-  const worksheet = XLSX.utils.json_to_sheet(rows, {
-    header: visibleColumns.map((col) => col.label),
+  const headers = visibleColumns.map((col) => col.label);
+  const worksheet = XLSX.utils.json_to_sheet(rows, { header: headers });
+  worksheet["!cols"] = getAutoFitColumnWidths(rows, visibleColumns);
+
+  headers.forEach((_, colIndex) => {
+    const cellRef = XLSX.utils.encode_cell({ r: 0, c: colIndex });
+    const cell = worksheet[cellRef];
+    if (cell) {
+      cell.s = {
+        font: { bold: true },
+        fill: { fgColor: { rgb: "BFBFBF" } },
+      };
+    }
   });
+
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, "AD Sync Records");
 

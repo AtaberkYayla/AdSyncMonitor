@@ -60,10 +60,10 @@ export default function UserDetailDialog({ user, onClose }) {
         <div className="grid max-h-[70vh] grid-cols-2 gap-x-6 gap-y-4 overflow-y-auto px-6 py-5">
           {DETAIL_FIELDS.map((field) => (
             <div key={field.key}>
-              <div className="text-xs font-medium uppercase tracking-wide text-slate-400">
+              <div className="text-sm font-bold uppercase tracking-wide text-slate-500">
                 {field.label}
               </div>
-              <div className="mt-0.5 text-sm text-slate-600">
+              <div className="mt-1 text-sm font-normal text-slate-700">
                 {renderCellValue(field, user)}
               </div>
             </div>
