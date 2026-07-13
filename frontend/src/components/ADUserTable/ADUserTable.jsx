@@ -1,6 +1,7 @@
 import { formatDate } from "../../utils/formatDate";
 import ActionTypeBadge from "./ActionTypeBadge";
 import StatusBadge from "./StatusBadge";
+import { BiSortAlt2 } from "react-icons/bi";
 import {
   DEFAULT_VISIBLE_TABLE_WIDTH,
   getVisibleColumns,
@@ -34,30 +35,29 @@ function SortArrow({ direction }) {
       } ${direction ? "text-slate-800" : "text-slate-300"}`}
       aria-hidden="true"
     >
-      <path
-        d="M5 8L10 13L15 8"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      d=
+      <BiSortAlt2 size={20} />
     </svg>
   );
 }
+
+const SORTABLE_COLUMN_KEYS = ["createTime", "name", "surName"];
 
 /**
  * @param {{
  *   users: object[],
  *   hiddenColumns?: string[],
- *   createTimeSortDirection?: 'asc' | 'desc',
- *   onToggleCreateTimeSort?: () => void
+ *   sortField?: string,
+ *   sortDirection?: 'asc' | 'desc',
+ *   onToggleSort?: (fieldKey: string) => void
  * }} props
  */
 export default function ADUserTable({
   users = [],
   hiddenColumns = [],
-  createTimeSortDirection,
-  onToggleCreateTimeSort,
+  sortField,
+  sortDirection,
+  onToggleSort,
 }) {
   // Revealed toggleable columns always land at the far right, after every
   // base column (e.g. SecondName appears after TermDate, not next to
@@ -87,14 +87,18 @@ export default function ADUserTable({
                 className="whitespace-normal break-words px-4 py-3 text-left font-bold text-slate-600"
                 style={{ width: col.width || "auto" }}
               >
-                {col.key === "createTime" ? (
+                {SORTABLE_COLUMN_KEYS.includes(col.key) ? (
                   <button
                     type="button"
-                    onClick={onToggleCreateTimeSort}
+                    onClick={() => onToggleSort?.(col.key)}
                     className="flex items-center gap-1 font-bold text-slate-600 hover:text-slate-900"
                   >
                     {col.label}
-                    <SortArrow direction={createTimeSortDirection} />
+                    <SortArrow
+                      direction={
+                        sortField === col.key ? sortDirection : undefined
+                      }
+                    />
                   </button>
                 ) : (
                   col.label

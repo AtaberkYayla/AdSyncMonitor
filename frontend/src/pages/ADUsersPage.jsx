@@ -19,6 +19,14 @@ const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_SORT_BY = "CreateTime";
 const DEFAULT_SORT_DIRECTION = "desc";
 
+// UI column keys (lowercase, matching ADUserTable's col.key) map to the
+// backend's expected sort field names.
+const COLUMN_KEY_TO_SORT_FIELD = {
+  createTime: "CreateTime",
+  name: "Name",
+  surName: "SurName",
+};
+
 function buildFilterQueryParams(searchParams) {
   return {
     search: searchParams.get("search") ?? undefined,
@@ -129,17 +137,25 @@ export default function ADUsersPage() {
     navigate(`/adusers/1?${params.toString()}`);
   };
 
-  // Clicking the CreateTime column header always makes CreateTime the
+  // Clicking a sortable column header always makes that column the
   // sole (primary) sort — standard "click a header to sort by it"
   // behavior, taking over from whatever FilterBar's sort UI had set.
   const primarySort = getPrimarySort(searchParams);
-  const createTimeSortDirection =
-    primarySort.field === "CreateTime" ? primarySort.direction : undefined;
+  const sortFieldKey = Object.keys(COLUMN_KEY_TO_SORT_FIELD).find(
+    (key) => COLUMN_KEY_TO_SORT_FIELD[key] === primarySort.field,
+  );
+  const sortDirection = sortFieldKey ? primarySort.direction : undefined;
 
-  const handleToggleCreateTimeSort = () => {
-    const nextDirection = createTimeSortDirection === "desc" ? "asc" : "desc";
+  const handleToggleSort = (columnKey) => {
+    const backendField = COLUMN_KEY_TO_SORT_FIELD[columnKey];
+    if (!backendField) return;
+
+    const isCurrentlyActive = sortFieldKey === columnKey;
+    const nextDirection =
+      isCurrentlyActive && sortDirection === "desc" ? "asc" : "desc";
+
     const params = new URLSearchParams(searchParams);
-    params.set("sort", `CreateTime:${nextDirection}`);
+    params.set("sort", `${backendField}:${nextDirection}`);
     params.delete("sortBy");
     params.delete("sortDirection");
     navigate(`/adusers/1?${params.toString()}`);
@@ -163,20 +179,21 @@ export default function ADUsersPage() {
             alt="logo"
             className="h-20 w-20 object-contain"
           />
-          <h1 className="text-xl font-semibold text-slate-800">
-            AD Sync Records
+          <h1 className="text-3xl font-ligth tracking-tight text-slate-900 sm:text-3xl antialiased">
+            <strong>AD Sync Records</strong>
           </h1>
           <ResultCount count={totalCount} />
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex w-fullitems-center justify-end gap-3 full">
           <ThemeToggle />
           <button
             type="button"
             onClick={handleExportToExcel}
             disabled={users.length === 0}
-            className="rounded-full border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-white"
+            className="flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-1 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-white h-10"
           >
+            <img src="/excel_logo.svg" className="h-10 w-10 object-contain" />
             Export to Excel
           </button>
           <PageSizeSelector
@@ -216,8 +233,9 @@ export default function ADUsersPage() {
           <ADUserTable
             users={users}
             hiddenColumns={hiddenColumns}
-            createTimeSortDirection={createTimeSortDirection}
-            onToggleCreateTimeSort={handleToggleCreateTimeSort}
+            sortField={sortFieldKey}
+            sortDirection={sortDirection}
+            onToggleSort={handleToggleSort}
           />
 
           <div className="flex items-center justify-center">

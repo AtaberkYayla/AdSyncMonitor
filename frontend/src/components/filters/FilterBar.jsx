@@ -24,18 +24,6 @@ const SORT_OPTIONS = [
 
 const MAX_SORT_LEVELS = 3;
 
-function getDirectionLabel(field, direction) {
-  if (field === "CreateTime") {
-    return direction === "desc" ? "New → Old" : "Old → New";
-  }
-  if (field === "Status") {
-    return direction === "asc"
-      ? "New → Completed → Error"
-      : "Error → Completed → New";
-  }
-  return direction === "asc" ? "A → Z" : "Z → A";
-}
-
 const ACTION_TYPE_OPTIONS = [
   { value: "I", label: "Insert" },
   { value: "D", label: "Delete" },
@@ -186,6 +174,14 @@ export default function FilterBar({
     runSearch({ dateRange: range });
   }
 
+  function handleSearchChange(value) {
+    const wasFilled = !!search;
+    setSearch(value);
+    if (wasFilled && !value) {
+      runSearch({ search: null });
+    }
+  }
+
   function handleActionTypeChange(value) {
     setActionType(value);
     runSearch({ actionType: value });
@@ -194,38 +190,6 @@ export default function FilterBar({
   function handleStatusChange(value) {
     setStatus(value);
     runSearch({ status: value });
-  }
-
-  function handleSortFieldChange(index, field) {
-    const next = sortLevels.map((level, i) =>
-      i === index ? { ...level, field } : level,
-    );
-    setSortLevels(next);
-    runSearch({ sortLevels: next });
-  }
-
-  function handleSortDirectionChange(index, direction) {
-    const next = sortLevels.map((level, i) =>
-      i === index ? { ...level, direction } : level,
-    );
-    setSortLevels(next);
-    runSearch({ sortLevels: next });
-  }
-
-  function handleAddSortLevel() {
-    const usedFields = new Set(sortLevels.map((l) => l.field));
-    const nextField = SORT_OPTIONS.find((o) => !usedFields.has(o.value));
-    if (!nextField) return;
-    const next = [...sortLevels, { field: nextField.value, direction: "asc" }];
-    setSortLevels(next);
-    runSearch({ sortLevels: next });
-  }
-
-  function handleRemoveSortLevel(index) {
-    if (sortLevels.length <= 1) return;
-    const next = sortLevels.filter((_, i) => i !== index);
-    setSortLevels(next);
-    runSearch({ sortLevels: next });
   }
 
   function handleReset() {
@@ -251,11 +215,6 @@ export default function FilterBar({
     });
   }
 
-  const usedFieldsPerLevel = sortLevels.map((l) => l.field);
-  const canAddSortLevel =
-    sortLevels.length < MAX_SORT_LEVELS &&
-    sortLevels.length < SORT_OPTIONS.length;
-
   return (
     <form
       className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3"
@@ -267,8 +226,8 @@ export default function FilterBar({
             label="Search"
             variant="search"
             value={search}
-            onChange={setSearch}
-            placeholder='Try "Ahmet Yılmaz", a city, or a department...'
+            onChange={handleSearchChange}
+            placeholder="Try full name, city, department..."
           />
 
           <TextFilter
@@ -304,13 +263,9 @@ export default function FilterBar({
             value={status}
             onChange={handleStatusChange}
             options={STATUS_OPTIONS}
-            placeholder="All statuses"
+            placeholder="All status"
           />
         </div>
-        <p className="mt-1 text-xs text-slate-400">
-          Search looks across Name, SurName, City, Office, Company, Department,
-          Title, and Manager.
-        </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -344,65 +299,6 @@ export default function FilterBar({
             Reset filters
           </button>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5">
-        {sortLevels.map((level, index) => {
-          const availableOptions = SORT_OPTIONS.filter(
-            (o) =>
-              o.value === level.field || !usedFieldsPerLevel.includes(o.value),
-          );
-          return (
-            <div key={index} className="flex items-center gap-1.5">
-              <span className="text-xs font-medium text-slate-400">
-                {index === 0 ? "Sort by" : "Then by"}
-              </span>
-              <SelectFilter
-                label={index === 0 ? "Sort by" : "Then by"}
-                value={level.field}
-                onChange={(v) =>
-                  handleSortFieldChange(index, v || "CreateTime")
-                }
-                options={availableOptions}
-                allowEmpty={false}
-              />
-              <select
-                aria-label="Sort direction"
-                value={level.direction}
-                onChange={(e) =>
-                  handleSortDirectionChange(index, e.target.value)
-                }
-                className="rounded-full border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
-              >
-                <option value="desc">
-                  {getDirectionLabel(level.field, "desc")}
-                </option>
-                <option value="asc">
-                  {getDirectionLabel(level.field, "asc")}
-                </option>
-              </select>
-              {sortLevels.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveSortLevel(index)}
-                  aria-label="Remove sort level"
-                  className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                >
-                  ×
-                </button>
-              )}
-            </div>
-          );
-        })}
-        {canAddSortLevel && (
-          <button
-            type="button"
-            onClick={handleAddSortLevel}
-            className="rounded-full border border-dashed border-slate-300 px-3 py-1 text-xs font-medium text-slate-500 hover:border-slate-400 hover:text-slate-700"
-          >
-            + Add sort level
-          </button>
-        )}
       </div>
     </form>
   );

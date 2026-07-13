@@ -4,12 +4,6 @@ const ACTION_TYPE_LABELS = {
   M: "Modify",
 };
 
-const ACTION_TYPE_COLORS = {
-  I: "#16a34a", // green
-  D: "#dc2626", // red
-  M: "#2563eb", // blue
-};
-
 function formatDateTime(isoString) {
   if (!isoString) return "—";
   const date = new Date(isoString);
@@ -33,7 +27,11 @@ function formatName(name) {
  */
 export default function ResultsPreviewTable({ items }) {
   if (!items || items.length === 0) {
-    return <p className="results-preview__empty">No records match the current filters.</p>;
+    return (
+      <p className="results-preview__empty">
+        No records match the current filters.
+      </p>
+    );
   }
 
   return (
@@ -57,10 +55,7 @@ export default function ResultsPreviewTable({ items }) {
             <td>{item.employeeNumber ?? "—"}</td>
             <td>{item.manager ?? "—"}</td>
             <td>
-              <span
-                className="results-preview__badge"
-                style={{ backgroundColor: ACTION_TYPE_COLORS[item.actionType] ?? "#999" }}
-              >
+              <span className="results-preview__badge">
                 {ACTION_TYPE_LABELS[item.actionType] ?? item.actionType}
               </span>
             </td>
