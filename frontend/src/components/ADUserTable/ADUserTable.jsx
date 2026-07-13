@@ -2,25 +2,14 @@ import { formatDate } from "../../utils/formatDate";
 import ActionTypeBadge from "./ActionTypeBadge";
 import StatusBadge from "./StatusBadge";
 import { BiSortAlt2 } from "react-icons/bi";
+import { useState } from "react";
+import UserDetailDialog from "./UserDetailDialog";
+import { renderCellValue } from "./renderCellValue";
 import {
+  ACTION_COLUMN_WIDTH_PX,
   DEFAULT_VISIBLE_TABLE_WIDTH,
   getVisibleColumns,
 } from "../../config/tableColumns";
-
-function renderCellValue(col, user) {
-  const value = user[col.key];
-
-  switch (col.type) {
-    case "date":
-      return formatDate(value);
-    case "status":
-      return <StatusBadge status={value} />;
-    case "actionType":
-      return <ActionTypeBadge actionType={value} />;
-    default:
-      return value ?? "—";
-  }
-}
 
 /** Small chevron that flips to indicate asc/desc; dim/neutral when this column isn't the active sort. */
 function SortArrow({ direction }) {
@@ -37,6 +26,26 @@ function SortArrow({ direction }) {
     >
       d=
       <BiSortAlt2 size={20} />
+/** Eye icon opening the full detail dialog for a row. */
+function EyeIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 20 20"
+      fill="none"
+      className="h-4 w-4 shrink-0"
+      aria-hidden="true"
+    >
+      <path
+        d="M1.5 10S4.5 4 10 4s8.5 6 8.5 6-3 6-8.5 6-8.5-6-8.5-6Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="10" cy="10" r="2.25" stroke="currentColor" strokeWidth="1.5" />
+
     </svg>
   );
 }
@@ -63,6 +72,7 @@ export default function ADUserTable({
   // base column (e.g. SecondName appears after TermDate, not next to
   // Name), regardless of where they sit in the DB column order.
   const visibleColumns = getVisibleColumns(hiddenColumns);
+ 
 
   if (users.length === 0) {
     return (
@@ -76,10 +86,19 @@ export default function ADUserTable({
     <div className="w-full overflow-x-auto overflow-y-visible rounded-lg border border-slate-200">
       <table
         className="w-full table-fixed divide-y divide-slate-200 text-sm"
-        style={{ minWidth: DEFAULT_VISIBLE_TABLE_WIDTH }}
+        style={{
+          minWidth: DEFAULT_VISIBLE_TABLE_WIDTH + ACTION_COLUMN_WIDTH_PX,
+        }}
       >
         <thead className="bg-slate-50">
           <tr>
+            <th
+              scope="col"
+              className="px-1.5 py-3"
+              style={{ width: ACTION_COLUMN_WIDTH_PX }}
+            >
+              <span className="sr-only">Actions</span>
+            </th>
             {visibleColumns.map((col) => (
               <th
                 key={col.key}
@@ -113,6 +132,16 @@ export default function ADUserTable({
               key={user.id}
               className="group even:bg-slate-100 hover:bg-slate-200"
             >
+              <td className="px-1.5 py-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedUser(user)}
+                  aria-label={`View details for ${user.name ?? "user"}`}
+                  className="flex justify-center text-slate-400 hover:text-slate-600"
+                >
+                  <EyeIcon />
+                </button>
+              </td>
               {visibleColumns.map((col) => (
                 <td
                   key={col.key}
@@ -127,6 +156,12 @@ export default function ADUserTable({
           ))}
         </tbody>
       </table>
+      {selectedUser && (
+        <UserDetailDialog
+          user={selectedUser}
+          onClose={() => setSelectedUser(null)}
+        />
+      )}
     </div>
   );
 }
