@@ -107,7 +107,7 @@ export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
           value={toDateInputValue(value?.from)}
           max={toDateInputValue(value?.to) || undefined}
           onChange={(e) => handleCustomChange("from", e.target.value)}
-          className="rounded-md border border-slate-200 px-1.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
         />
         <span className="text-xs text-slate-400">–</span>
         <input
@@ -116,7 +116,7 @@ export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
           value={toDateInputValue(value?.to)}
           min={toDateInputValue(value?.from) || undefined}
           onChange={(e) => handleCustomChange("to", e.target.value)}
-          className="rounded-md border border-slate-200 px-1.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
         />
       </div>
     </div>

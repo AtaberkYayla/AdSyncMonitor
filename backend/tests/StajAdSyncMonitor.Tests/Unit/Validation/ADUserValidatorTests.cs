@@ -76,6 +76,40 @@ public class ADUserValidatorTests
     }
 
     [Theory]
+    [InlineData(nameof(ADUser.Name))]
+    [InlineData(nameof(ADUser.NameTercih))]
+    [InlineData(nameof(ADUser.SurName))]
+    [InlineData(nameof(ADUser.SurNameTercih))]
+    [InlineData(nameof(ADUser.City))]
+    [InlineData(nameof(ADUser.Office))]
+    [InlineData(nameof(ADUser.Company))]
+    [InlineData(nameof(ADUser.Department))]
+    [InlineData(nameof(ADUser.State))]
+    [InlineData(nameof(ADUser.Title))]
+    [InlineData(nameof(ADUser.MobilePhone))]
+    [InlineData(nameof(ADUser.EmployeeNumber))]
+    [InlineData(nameof(ADUser.ManagerEmployeeNumber))]
+    [InlineData(nameof(ADUser.Country))]
+    [InlineData(nameof(ADUser.ActionType))]
+    [InlineData(nameof(ADUser.Manager))]
+    [InlineData(nameof(ADUser.DisplayName))]
+    [InlineData(nameof(ADUser.ReferenceGuid))]
+    [InlineData(nameof(ADUser.TermDate))]
+    public void NullRequiredField_HasValidationError(string propertyName)
+    {
+        // Explicitly tests actual C# null (not just empty string ""), since
+        // the entity declares these as non-nullable (`= null!;`) which only
+        // suppresses the compiler warning — a real null can still be assigned
+        // at runtime, and the validator must catch it just like empty string.
+        var user = CreateValidUser();
+        typeof(ADUser).GetProperty(propertyName)!.SetValue(user, null);
+
+        var result = _validator.TestValidate(user);
+
+        result.ShouldHaveValidationErrorFor(propertyName);
+    }
+
+    [Theory]
     [InlineData(nameof(ADUser.Name), 51)]
     [InlineData(nameof(ADUser.NameTercih), 51)]
     [InlineData(nameof(ADUser.SurName), 51)]
