@@ -1,6 +1,3 @@
-import { formatDate } from "../../utils/formatDate";
-import ActionTypeBadge from "./ActionTypeBadge";
-import StatusBadge from "./StatusBadge";
 import { BiSortAlt2 } from "react-icons/bi";
 import { useState } from "react";
 import UserDetailDialog from "./UserDetailDialog";
@@ -24,8 +21,11 @@ function SortArrow({ direction }) {
       } ${direction ? "text-slate-800" : "text-slate-300"}`}
       aria-hidden="true"
     >
-      d=
       <BiSortAlt2 size={20} />
+    </svg>
+  );
+}
+
 /** Eye icon opening the full detail dialog for a row. */
 function EyeIcon() {
   return (
@@ -44,8 +44,13 @@ function EyeIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="10" cy="10" r="2.25" stroke="currentColor" strokeWidth="1.5" />
-
+      <circle
+        cx="10"
+        cy="10"
+        r="2.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
     </svg>
   );
 }
@@ -68,11 +73,12 @@ export default function ADUserTable({
   sortDirection,
   onToggleSort,
 }) {
+  const [selectedUser, setSelectedUser] = useState(null);
+
   // Revealed toggleable columns always land at the far right, after every
   // base column (e.g. SecondName appears after TermDate, not next to
   // Name), regardless of where they sit in the DB column order.
   const visibleColumns = getVisibleColumns(hiddenColumns);
- 
 
   if (users.length === 0) {
     return (
