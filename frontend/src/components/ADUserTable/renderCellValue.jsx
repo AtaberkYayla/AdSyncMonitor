@@ -13,6 +13,6 @@ export function renderCellValue(col, user) {
     case "actionType":
       return <ActionTypeBadge actionType={value} />;
     default:
-      return value ?? "—";
+      return value ?? "undefined";
   }
 }

@@ -1,5 +1,5 @@
 import { BiSortAlt2 } from "react-icons/bi";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import UserDetailDialog from "./UserDetailDialog";
 import { renderCellValue } from "./renderCellValue";
 import {
@@ -58,6 +58,24 @@ function EyeIcon() {
 const SORTABLE_COLUMN_KEYS = ["createTime", "name", "surName"];
 
 /**
+ * Splits a camelCase-ish header label ("MgrEmployeeNum") into its word
+ * parts and joins them with <wbr /> so narrow columns wrap between whole
+ * words ("Mgr" / "Employee" / "Num") first. The th's break-words class
+ * stays as a fallback for single-word labels with no capital-letter
+ * boundary (e.g. "Country") that are still too narrow to fit on one
+ * line — without it that text overflows into the next header instead
+ * of wrapping.
+ */
+function renderHeaderLabel(label) {
+  return label.split(/(?=[A-Z])/).map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {word}
+    </Fragment>
+  ));
+}
+
+/**
  * @param {{
  *   users: object[],
  *   hiddenColumns?: string[],
@@ -109,7 +127,7 @@ export default function ADUserTable({
               <th
                 key={col.key}
                 scope="col"
-                className="whitespace-normal break-words px-4 py-3 text-left font-bold text-slate-600"
+                className="whitespace-normal break-words px-2 py-3 text-left font-bold text-slate-600"
                 style={{ width: col.width || "auto" }}
               >
                 {SORTABLE_COLUMN_KEYS.includes(col.key) ? (
@@ -118,7 +136,7 @@ export default function ADUserTable({
                     onClick={() => onToggleSort?.(col.key)}
                     className="flex items-center gap-1 font-bold text-slate-600 hover:text-slate-900"
                   >
-                    {col.label}
+                    <span>{renderHeaderLabel(col.label)}</span>
                     <SortArrow
                       direction={
                         sortField === col.key ? sortDirection : undefined
@@ -126,7 +144,7 @@ export default function ADUserTable({
                     />
                   </button>
                 ) : (
-                  col.label
+                  renderHeaderLabel(col.label)
                 )}
               </th>
             ))}
@@ -151,7 +169,7 @@ export default function ADUserTable({
               {visibleColumns.map((col) => (
                 <td
                   key={col.key}
-                  className={`whitespace-normal break-words px-4 py-3 ${
+                  className={`whitespace-normal break-words px-2 py-3 ${
                     col.muted ? "text-slate-500" : "text-slate-600"
                   }`}
                 >

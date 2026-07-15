@@ -42,7 +42,7 @@ export const COLUMN_CONFIG = [
     label: "SurNameTercih",
     type: "text",
     toggleable: true,
-    width: "9ch",
+    width: "13ch",
   },
   // ActionType/Status pulled up here (right after the name columns) so
   // they land in the first few table columns and are visible without
@@ -72,7 +72,7 @@ export const COLUMN_CONFIG = [
     label: "MobilePhone",
     type: "text",
     toggleable: true,
-    width: "16ch",
+    width: "18ch",
   },
   {
     key: "employeeNumber",
@@ -91,7 +91,7 @@ export const COLUMN_CONFIG = [
     label: "Country",
     type: "text",
     toggleable: true,
-    width: "7ch",
+    width: "10ch",
   },
   { key: "manager", label: "Manager", type: "text", width: "14ch" },
   {
