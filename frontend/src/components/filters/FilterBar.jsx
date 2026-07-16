@@ -102,14 +102,15 @@ export default function FilterBar({
     }
     return getDefaultDateRange();
   });
-  const [sortLevels, setSortLevels] = useState(() =>
-    parseSortLevels(
-      defaultFilters.sort,
-      defaultFilters.sortBy,
-      defaultFilters.sortDirection,
-    ),
+  // Sort has no UI in this form — the table's column headers drive it and
+  // write straight to the URL. Deriving it on every render (instead of
+  // holding it in state) keeps a stale copy from overwriting the user's
+  // header sort the next time this form runs a search.
+  const sortLevels = parseSortLevels(
+    defaultFilters.sort,
+    defaultFilters.sortBy,
+    defaultFilters.sortDirection,
   );
-
   function normalizeStatusValue(value) {
     if (value === null || value === undefined) return undefined;
     const normalized = String(value).trim();
@@ -201,7 +202,6 @@ export default function FilterBar({
     setActionType(null);
     setStatus("");
     setDateRange(getDefaultDateRange());
-    setSortLevels(defaultSort);
 
     runSearch({
       search: null,
