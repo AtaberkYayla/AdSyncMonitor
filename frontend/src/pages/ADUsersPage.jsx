@@ -7,6 +7,7 @@ import PaginationControls from "../components/Pagination/PaginationControls";
 import PrevNextButtons from "../components/Pagination/PrevNextButtons";
 import PageSizeSelector from "../components/Pagination/PageSizeSelector";
 import ResultCount from "../components/Pagination/ResultCount";
+import ErrorPanel from "../components/ErrorPanel";
 import {
   DEFAULT_HIDDEN_COLUMN_KEYS,
   TOGGLEABLE_COLUMNS,
@@ -226,9 +227,11 @@ export default function ADUsersPage() {
         <p className="text-sm text-slate-500">Loading…</p>
       )}
       {query.isError && (
-        <p className="text-sm text-rose-600">
-          Something went wrong while loading records.
-        </p>
+        <ErrorPanel
+          error={query.error}
+          onRetry={() => query.refetch()}
+          isRetrying={query.isFetching}
+        />
       )}
 
       {query.data && !query.isError && (
