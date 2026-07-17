@@ -97,7 +97,7 @@ public class ADUserRepository : IADUserRepository
         var totalCount = await query.CountAsync(cancellationToken);
 
         var page = queryParams.Page < 1 ? 1 : queryParams.Page;
-        var pageSize = queryParams.PageSize is < 1 or > 200 ? 25 : queryParams.PageSize;
+        var pageSize = queryParams.PageSize is < 1 or > 100 ? 30 : queryParams.PageSize;
 
         var items = await query
             .Skip((page - 1) * pageSize)

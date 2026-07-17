@@ -32,11 +32,10 @@ function getAutoFitColumnWidths(rows, visibleColumns) {
 }
 
 /**
- * @param {object[]} users - rows currently loaded on screen
+ * @param {object[]} users - all rows matching the active filters (not just the current page)
  * @param {object[]} visibleColumns - COLUMN_CONFIG entries currently shown, in table order
- * @param {number} page - current page number, used in the filename
  */
-export function exportUsersToExcel(users, visibleColumns, page) {
+export function exportUsersToExcel(users, visibleColumns) {
   const rows = users.map((user) =>
     Object.fromEntries(
       visibleColumns.map((col) => [col.label, getExportCellValue(col, user)]),
@@ -62,5 +61,5 @@ export function exportUsersToExcel(users, visibleColumns, page) {
   XLSX.utils.book_append_sheet(workbook, worksheet, "AD Sync Records");
 
   const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-  XLSX.writeFile(workbook, `AdSyncRecords_p${page}_${timestamp}.xlsx`);
+  XLSX.writeFile(workbook, `AdSyncRecords_${timestamp}.xlsx`);
 }

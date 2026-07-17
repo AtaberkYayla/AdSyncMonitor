@@ -32,7 +32,7 @@ public class DefaultViewTests : IClassFixture<WebApplicationFactory<Program>>
 
         var body = await response.Content.ReadFromJsonAsync<PagedResult<ADUserDtoShape>>();
         Assert.NotNull(body);
-        // Backend defaults: page 1, pageSize 25 unless overridden.
+        // Backend defaults: page 1, pageSize 30 unless overridden.
         Assert.Equal(1, body!.Page);
         Assert.True(body.PageSize > 0);
         // TotalCount should reflect however many "New" records currently
@@ -51,7 +51,7 @@ public class DefaultViewTests : IClassFixture<WebApplicationFactory<Program>>
         // contract: omitting the parameter returns every status.
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/api/v1/adusers?pageSize=200");
+        var response = await client.GetAsync("/api/v1/adusers?pageSize=100");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -69,7 +69,7 @@ public class DefaultViewTests : IClassFixture<WebApplicationFactory<Program>>
         // initial state and Reset both set status=New explicitly).
         var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/api/v1/adusers?status=New&pageSize=200");
+        var response = await client.GetAsync("/api/v1/adusers?status=New&pageSize=100");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 

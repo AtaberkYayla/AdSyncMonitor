@@ -133,8 +133,9 @@ public class ADUserRepositoryPaginationTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
+    [InlineData(101)]
     [InlineData(201)]
-    public async Task GetAsync_WhenPageSizeIsInvalid_ShouldUseDefaultPageSizeTwentyFive(int invalidPageSize)
+    public async Task GetAsync_WhenPageSizeIsInvalid_ShouldUseDefaultPageSizeThirty(int invalidPageSize)
     {
         // Arrange
         await using var dbContext = CreateDbContext();
@@ -155,9 +156,9 @@ public class ADUserRepositoryPaginationTests
 
         // Assert
         Assert.Equal(1, result.Page);
-        Assert.Equal(25, result.PageSize);
+        Assert.Equal(30, result.PageSize);
         Assert.Equal(30, result.TotalCount);
-        Assert.Equal(25, result.Items.Count);
+        Assert.Equal(30, result.Items.Count);
     }
 
     private static AdSyncDbContext CreateDbContext()

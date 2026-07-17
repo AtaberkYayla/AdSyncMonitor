@@ -14,6 +14,7 @@ import {
 } from "../config/tableColumns";
 import ThemeToggle from "../components/theme/ThemeToggle";
 import { exportUsersToExcel } from "../utils/exportToExcel";
+import { getAllAdUsers } from "../api/adusers";
 
 const DEFAULT_PAGE_SIZE = 30;
 const DEFAULT_SORT_BY = "CreateTime";
@@ -95,6 +96,9 @@ export default function ADUsersPage() {
     DEFAULT_HIDDEN_COLUMN_KEYS,
   );
 
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
+
   const handleToggleColumn = (key) => {
     setHiddenColumns((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
@@ -169,8 +173,19 @@ export default function ADUsersPage() {
   const currentPage = query.data?.page ?? page;
   const totalPages = query.data?.totalPages ?? 1;
 
-  const handleExportToExcel = () => {
-    exportUsersToExcel(users, getVisibleColumns(hiddenColumns), currentPage);
+  // Exports every row matching the active filters/sort — not just the current
+  // page — by fetching the full result set from the API first.
+  const handleExportToExcel = async () => {
+    setIsExporting(true);
+    setExportError(false);
+    try {
+      const allUsers = await getAllAdUsers(queryParams);
+      exportUsersToExcel(allUsers, getVisibleColumns(hiddenColumns));
+    } catch {
+      setExportError(true);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -193,11 +208,11 @@ export default function ADUsersPage() {
           <button
             type="button"
             onClick={handleExportToExcel}
-            disabled={users.length === 0}
+            disabled={!totalCount || isExporting}
             className="flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3.5 py-1 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-white h-10"
           >
             <img src="/excel_logo.svg" className="h-10 w-10 object-contain" />
-            Export to Excel
+            {isExporting ? "Exporting…" : "Export to Excel"}
           </button>
           <PageSizeSelector
             pageSize={pageSize}
@@ -228,6 +243,11 @@ export default function ADUsersPage() {
       {query.isError && (
         <p className="text-sm text-rose-600">
           Something went wrong while loading records.
+        </p>
+      )}
+      {exportError && (
+        <p className="text-sm text-rose-600">
+          Export failed. Please try again.
         </p>
       )}
 
