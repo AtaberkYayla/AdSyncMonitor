@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { getAdUsers } from "../api/adusers";
 
 /**
@@ -8,7 +8,7 @@ export function useAdUsers(queryParams) {
   return useQuery({
     queryKey: ["adusers", queryParams],
     queryFn: () => getAdUsers(queryParams),
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
     refetchInterval: 30000,
   });
 }

@@ -151,8 +151,11 @@ export default function ADUsersPage() {
     if (!backendField) return;
 
     const isCurrentlyActive = sortFieldKey === columnKey;
-    const nextDirection =
-      isCurrentlyActive && sortDirection === "desc" ? "asc" : "desc";
+    const nextDirection = !isCurrentlyActive
+      ? "asc"
+      : sortDirection === "asc"
+        ? "desc"
+        : "asc";
 
     const params = new URLSearchParams(searchParams);
     params.set("sort", `${backendField}:${nextDirection}`);
@@ -210,7 +213,6 @@ export default function ADUsersPage() {
 
       <div className="w-full">
         <FilterBar
-          key={searchParams.toString()}
           onSearch={handleSearch}
           defaultFilters={defaultFilters}
           isSearching={query.isFetching}
@@ -220,15 +222,16 @@ export default function ADUsersPage() {
           onDeselectAllColumns={handleDeselectAllColumns}
         />
       </div>
-
-      {query.isLoading && <p className="text-sm text-slate-500">Loading…</p>}
+      {query.isLoading && !query.data && (
+        <p className="text-sm text-slate-500">Loading…</p>
+      )}
       {query.isError && (
         <p className="text-sm text-rose-600">
           Something went wrong while loading records.
         </p>
       )}
 
-      {!query.isLoading && !query.isError && (
+      {query.data && !query.isError && (
         <>
           <ADUserTable
             users={users}

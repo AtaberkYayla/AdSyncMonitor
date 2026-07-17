@@ -10,19 +10,15 @@ import {
 
 /** Small chevron that flips to indicate asc/desc; dim/neutral when this column isn't the active sort. */
 function SortArrow({ direction }) {
+  const isActive = Boolean(direction);
   return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 20 20"
-      fill="none"
-      className={`h-3 w-3 shrink-0 transition-transform ${
+    <BiSortAlt2
+      size={22}
+      className={`shrink-0 ${isActive ? "transition-transform" : ""} ${
         direction === "asc" ? "rotate-180" : ""
-      } ${direction ? "text-slate-800" : "text-slate-300"}`}
+      } ${isActive ? "text-slate-800" : "text-slate-300"}`}
       aria-hidden="true"
-    >
-      <BiSortAlt2 size={20} />
-    </svg>
+    />
   );
 }
 
