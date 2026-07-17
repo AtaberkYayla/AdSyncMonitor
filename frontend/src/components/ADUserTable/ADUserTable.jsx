@@ -1,103 +1,98 @@
-import { useEffect, useRef, useState } from "react";
-import { formatDate } from "../../utils/formatDate";
-import ActionTypeBadge from "./ActionTypeBadge";
-import StatusBadge from "./StatusBadge";
+import { BiSortAlt2 } from "react-icons/bi";
+import { Fragment, useState } from "react";
+import UserDetailDialog from "./UserDetailDialog";
+import { renderCellValue } from "./renderCellValue";
 import {
-  COLUMN_CONFIG,
+  ACTION_COLUMN_WIDTH_PX,
   DEFAULT_VISIBLE_TABLE_WIDTH,
+  getVisibleColumns,
 } from "../../config/tableColumns";
-
-function renderCellValue(col, user) {
-  const value = user[col.key];
-
-  switch (col.type) {
-    case "date":
-      return formatDate(value);
-    case "status":
-      return <StatusBadge status={value} />;
-    case "actionType":
-      return <ActionTypeBadge actionType={value} />;
-    default:
-      return value ?? "—";
-  }
-}
 
 /** Small chevron that flips to indicate asc/desc; dim/neutral when this column isn't the active sort. */
 function SortArrow({ direction }) {
+  const isActive = Boolean(direction);
+  return (
+    <BiSortAlt2
+      size={22}
+      className={`shrink-0 ${isActive ? "transition-transform" : ""} ${
+        direction === "asc" ? "rotate-180" : ""
+      } ${isActive ? "text-slate-800" : "text-slate-300"}`}
+      aria-hidden="true"
+    />
+  );
+}
+
+/** Eye icon opening the full detail dialog for a row. */
+function EyeIcon() {
   return (
     <svg
-      width="12"
-      height="12"
+      width="16"
+      height="16"
       viewBox="0 0 20 20"
       fill="none"
-      className={`h-3 w-3 shrink-0 transition-transform ${
-        direction === "asc" ? "rotate-180" : ""
-      } ${direction ? "text-slate-800" : "text-slate-300"}`}
+      className="h-4 w-4 shrink-0"
       aria-hidden="true"
     >
       <path
-        d="M5 8L10 13L15 8"
+        d="M1.5 10S4.5 4 10 4s8.5 6 8.5 6-3 6-8.5 6-8.5-6-8.5-6Z"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      <circle
+        cx="10"
+        cy="10"
+        r="2.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
     </svg>
   );
+}
+
+const SORTABLE_COLUMN_KEYS = ["createTime", "name", "surName"];
+
+/**
+ * Splits a camelCase-ish header label ("MgrEmployeeNum") into its word
+ * parts and joins them with <wbr /> so narrow columns wrap between whole
+ * words ("Mgr" / "Employee" / "Num") first. The th's break-words class
+ * stays as a fallback for single-word labels with no capital-letter
+ * boundary (e.g. "Country") that are still too narrow to fit on one
+ * line — without it that text overflows into the next header instead
+ * of wrapping.
+ */
+function renderHeaderLabel(label) {
+  return label.split(/(?=[A-Z])/).map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {word}
+    </Fragment>
+  ));
 }
 
 /**
  * @param {{
  *   users: object[],
  *   hiddenColumns?: string[],
- *   createTimeSortDirection?: 'asc' | 'desc',
- *   onToggleCreateTimeSort?: () => void
+ *   sortField?: string,
+ *   sortDirection?: 'asc' | 'desc',
+ *   onToggleSort?: (fieldKey: string) => void
  * }} props
  */
 export default function ADUserTable({
   users = [],
   hiddenColumns = [],
-  createTimeSortDirection,
-  onToggleCreateTimeSort,
+  sortField,
+  sortDirection,
+  onToggleSort,
 }) {
-  const scrollRef = useRef(null);
-  const [canScrollRight, setCanScrollRight] = useState(false);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
 
-  useEffect(() => {
-    const node = scrollRef.current;
-    if (!node) return undefined;
-
-    function updateScrollHints() {
-      const { scrollWidth, clientWidth, scrollLeft } = node;
-      // Small tolerance to avoid flicker from sub-pixel rounding.
-      setCanScrollRight(scrollWidth - clientWidth - scrollLeft > 1);
-      setCanScrollLeft(scrollLeft > 1);
-    }
-
-    updateScrollHints();
-    node.addEventListener("scroll", updateScrollHints, { passive: true });
-
-    const resizeObserver = new ResizeObserver(updateScrollHints);
-    resizeObserver.observe(node);
-
-    return () => {
-      node.removeEventListener("scroll", updateScrollHints);
-      resizeObserver.disconnect();
-    };
-  }, [users]);
-
-  const hiddenSet = new Set(hiddenColumns);
-  const baseColumns = COLUMN_CONFIG.filter(
-    (col) => !col.toggleable && !col.alwaysHidden,
-  );
-  const revealedToggleableColumns = COLUMN_CONFIG.filter(
-    (col) => col.toggleable && !hiddenSet.has(col.key),
-  );
-  // Revealed columns always land at the far right, after every base
-  // column (e.g. SecondName appears after TermDate, not next to Name),
-  // regardless of where they sit in the DB column order.
-  const visibleColumns = [...baseColumns, ...revealedToggleableColumns];
+  // Revealed toggleable columns always land at the far right, after every
+  // base column (e.g. SecondName appears after TermDate, not next to
+  // Name), regardless of where they sit in the DB column order.
+  const visibleColumns = getVisibleColumns(hiddenColumns);
 
   if (users.length === 0) {
     return (
@@ -108,71 +103,83 @@ export default function ADUserTable({
   }
 
   return (
-    <div className="relative">
-      <div
-        ref={scrollRef}
-        className="overflow-x-auto overflow-y-visible rounded-lg border border-slate-200"
-        style={{ width: DEFAULT_VISIBLE_TABLE_WIDTH }}
+    <div className="w-full overflow-x-auto overflow-y-visible rounded-lg border border-slate-200">
+      <table
+        className="w-full table-fixed divide-y divide-slate-200 text-sm"
+        style={{
+          minWidth: DEFAULT_VISIBLE_TABLE_WIDTH + ACTION_COLUMN_WIDTH_PX,
+        }}
       >
-        <table className="table-fixed divide-y divide-slate-200 text-sm">
-          <thead className="bg-slate-50">
-            <tr>
-              {visibleColumns.map((col) => (
-                <th
-                  key={col.key}
-                  scope="col"
-                  className="whitespace-normal break-words px-4 py-3 text-left font-bold text-slate-600"
-                  style={{ width: col.width || "auto" }}
+        <thead className="bg-slate-50">
+          <tr>
+            <th
+              scope="col"
+              className="px-1.5 py-3"
+              style={{ width: ACTION_COLUMN_WIDTH_PX }}
+            >
+              <span className="sr-only">Actions</span>
+            </th>
+            {visibleColumns.map((col) => (
+              <th
+                key={col.key}
+                scope="col"
+                className="whitespace-normal break-words px-2 py-3 text-left font-bold text-slate-600"
+                style={{ width: col.width || "auto" }}
+              >
+                {SORTABLE_COLUMN_KEYS.includes(col.key) ? (
+                  <button
+                    type="button"
+                    onClick={() => onToggleSort?.(col.key)}
+                    className="flex items-center gap-1 font-bold text-slate-600 hover:text-slate-900"
+                  >
+                    <span>{renderHeaderLabel(col.label)}</span>
+                    <SortArrow
+                      direction={
+                        sortField === col.key ? sortDirection : undefined
+                      }
+                    />
+                  </button>
+                ) : (
+                  renderHeaderLabel(col.label)
+                )}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 bg-white">
+          {users.map((user) => (
+            <tr
+              key={user.id}
+              className="group even:bg-slate-100 hover:bg-slate-200"
+            >
+              <td className="px-1.5 py-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedUser(user)}
+                  aria-label={`View details for ${user.name ?? "user"}`}
+                  className="flex justify-center text-slate-400 hover:text-slate-600"
                 >
-                  {col.key === "createTime" ? (
-                    <button
-                      type="button"
-                      onClick={onToggleCreateTimeSort}
-                      className="flex items-center gap-1 font-bold text-slate-600 hover:text-slate-900"
-                    >
-                      {col.label}
-                      <SortArrow direction={createTimeSortDirection} />
-                    </button>
-                  ) : (
-                    col.label
-                  )}
-                </th>
+                  <EyeIcon />
+                </button>
+              </td>
+              {visibleColumns.map((col) => (
+                <td
+                  key={col.key}
+                  className={`whitespace-normal break-words px-2 py-3 ${
+                    col.muted ? "text-slate-500" : "text-slate-600"
+                  }`}
+                >
+                  {renderCellValue(col, user)}
+                </td>
               ))}
             </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
-            {users.map((user) => (
-              <tr
-                key={user.id}
-                className="group even:bg-slate-100 hover:bg-slate-200"
-              >
-                {visibleColumns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={`whitespace-normal break-words px-4 py-3 ${
-                      col.muted ? "text-slate-500" : "text-slate-600"
-                    }`}
-                  >
-                    {renderCellValue(col, user)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {canScrollLeft && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-8 rounded-l-lg bg-gradient-to-r from-slate-900/10 to-transparent"
-        />
-      )}
-
-      {canScrollRight && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 rounded-r-lg bg-gradient-to-l from-slate-900/10 to-transparent"
+          ))}
+        </tbody>
+      </table>
+      {selectedUser && (
+        <UserDetailDialog
+          user={selectedUser}
+          onClose={() => setSelectedUser(null)}
         />
       )}
     </div>

@@ -1,53 +1,17 @@
 import { useState } from "react";
-
-const PRESETS = [
-  { key: "1d", label: "Last 1 day", unit: "days", amount: 1 },
-  { key: "1w", label: "Last 1 week", unit: "days", amount: 7 },
-  { key: "1mo", label: "Last 1 month", unit: "months", amount: 1 },
-  { key: "3mo", label: "Last 3 months", unit: "months", amount: 3 },
-  { key: "6mo", label: "Last 6 months", unit: "months", amount: 6 },
-  { key: "1y", label: "Last 1 year", unit: "months", amount: 12 },
-  { key: "all", label: "All time", unit: "all" },
-];
-
-function startOfDay(date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-function endOfDay(date) {
-  const d = new Date(date);
-  d.setHours(23, 59, 59, 999);
-  return d;
-}
-
-function toIsoString(date) {
-  return date ? date.toISOString() : null;
-}
+import {
+  PRESETS,
+  computeRange,
+  startOfDay,
+  endOfDay,
+  toIsoString,
+} from "../../utils/dateRangePresets";
 
 function toDateInputValue(isoString) {
   if (!isoString) return "";
   const date = new Date(isoString);
   const pad = (n) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-function computeRange(preset) {
-  if (preset.unit === "all") {
-    return { from: null, to: null };
-  }
-
-  const to = endOfDay(new Date());
-  const from = startOfDay(new Date());
-
-  if (preset.unit === "days") {
-    from.setDate(from.getDate() - preset.amount);
-  } else if (preset.unit === "months") {
-    from.setMonth(from.getMonth() - preset.amount);
-  }
-
-  return { from: toIsoString(from), to: toIsoString(to) };
 }
 
 function findMatchingPresetKey(value) {
@@ -143,7 +107,7 @@ export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
           value={toDateInputValue(value?.from)}
           max={toDateInputValue(value?.to) || undefined}
           onChange={(e) => handleCustomChange("from", e.target.value)}
-          className="rounded-md border border-slate-200 px-1.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
         />
         <span className="text-xs text-slate-400">–</span>
         <input
@@ -152,7 +116,7 @@ export default function DateRangeFilter({ value, onChange, onPresetSelect }) {
           value={toDateInputValue(value?.to)}
           min={toDateInputValue(value?.from) || undefined}
           onChange={(e) => handleCustomChange("to", e.target.value)}
-          className="rounded-md border border-slate-200 px-1.5 py-1 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
         />
       </div>
     </div>

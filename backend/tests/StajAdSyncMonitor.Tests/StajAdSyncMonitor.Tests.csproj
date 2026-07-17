@@ -22,8 +22,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\\backend\\src\\StajAdSyncMonitor.Data\\StajAdSyncMonitor.Data.csproj" />
-    <ProjectReference Include="..\\backend\\src\\StajAdSyncMonitor.Api\\StajAdSyncMonitor.Api.csproj" />
+    <ProjectReference Include="..\\..\\src\\StajAdSyncMonitor.Data\\StajAdSyncMonitor.Data.csproj" />
+    <ProjectReference Include="..\\..\\src\\StajAdSyncMonitor.Api\\StajAdSyncMonitor.Api.csproj" />
   </ItemGroup>
 
 </Project>

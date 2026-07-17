@@ -11,7 +11,7 @@ export default function ThemeToggle() {
       aria-checked={isDark}
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className={`relative inline-flex h-7 w-14 items-center rounded-full transition-colors duration-200 ${
+      className={`relative inline-flex h-7 w-14 items-center rounded-full transition-colors duration-200 mt-2 ${
         isDark ? "bg-slate-700" : "bg-slate-300"
       }`}
     >

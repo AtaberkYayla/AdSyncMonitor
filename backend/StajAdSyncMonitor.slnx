@@ -3,4 +3,7 @@
     <Project Path="src/StajAdSyncMonitor.Api/StajAdSyncMonitor.Api.csproj" />
     <Project Path="src/StajAdSyncMonitor.Data/StajAdSyncMonitor.Data.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StajAdSyncMonitor.Tests/StajAdSyncMonitor.Tests.csproj" />
+  </Folder>
 </Solution>

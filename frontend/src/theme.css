@@ -1,35 +1,61 @@
 :root {
-  --color-bg-page: #D6E9FA;
-  --color-bg-surface: #EDF5FC;
-  --color-bg-surface-alt: #D9EAF8;
-  --color-bg-surface-hover: #C2DDF3;
-  --color-border: #B8D6F0;
-  --color-text-primary: #0B2942;
-  --color-text-secondary: #4C6E8A;
-  --color-accent: #1B4F72;
-  --color-accent-hover: #154360;
+  --color-bg-page: #F3F8FC;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-surface-alt: #D9E9F5;
+  --color-bg-surface-hover: #C7DEEE;
+  --color-border: #C7D9E8;
+  --color-text-primary: #14263A;
+  --color-text-secondary: #5B7387;
+  --color-accent: #2E86C1;
+  --color-accent-hover: #1F5C87;
   --color-accent-text: #FFFFFF;
-  --color-table-zebra: #BFDCF5;
-  --color-table-hover: #D8DEE3;
-}
+  --color-table-zebra: #E4F0FA;
+  --color-table-hover: #D2E2EE;
 
+  /* Status/ActionType pill badges (emerald=Completed/Insert, rose=Error/Delete, amber=Modify, sky=New) */
+  --badge-success-bg: #ECFDF5;
+  --badge-success-text: #047857;
+  --badge-success-ring: rgb(5 150 105 / 20%);
+  --badge-danger-bg: #FFF1F2;
+  --badge-danger-text: #BE123C;
+  --badge-danger-ring: rgb(225 29 72 / 20%);
+  --badge-warning-bg: #FFFBEB;
+  --badge-warning-text: #B45309;
+  --badge-warning-ring: rgb(217 119 6 / 20%);
+  --badge-info-bg: #F0F9FF;
+  --badge-info-text: #0369A1;
+  --badge-info-ring: rgb(2 132 199 / 20%);
+}
 [data-theme="dark"] {
   --color-bg-page: #0A1520;
   --color-bg-surface: #101E2E;
   --color-bg-surface-alt: #16283A;
   --color-bg-surface-hover: #1D3348;
   --color-border: #223B52;
-  --color-text-primary: #E7EEF6;
-  --color-text-secondary: #8CA6BE;
+ --color-text-primary: #ffffffcb;
+  --color-text-secondary: #93A9C0;
   --color-accent: #2E86C1;
-  --color-accent-hover: #3D99D6;
-  --color-accent-text: #06121C;
-  --color-table-zebra: #1C3247;
-  --color-table-hover: #3A4550;
+  --color-accent-hover: #4098D7;
+  --color-accent-text: #0D1B2A;
+  --color-table-zebra: #1C2A38;
+  --color-table-hover: #263749;
+
+
+  --badge-success-bg: #113328;
+  --badge-success-text: #34D399;
+  --badge-success-ring: rgb(52 211 153 / 35%);
+  --badge-danger-bg: #3A1620;
+  --badge-danger-text: #FB7185;
+  --badge-danger-ring: rgb(251 113 133 / 35%);
+  --badge-warning-bg: #3A2A0F;
+  --badge-warning-text: #FBBF24;
+  --badge-warning-ring: rgb(251 191 36 / 35%);
+  --badge-info-bg: #0F2A3A;
+  --badge-info-text: #38BDF8;
+  --badge-info-ring: rgb(56 189 248 / 35%);
 
   color-scheme: dark;
 }
-
 body {
   background-color: var(--color-bg-page);
   color: var(--color-text-primary);
@@ -52,6 +78,7 @@ body {
 }
 
 .hover\:bg-slate-200:hover {
+  background-color: transparent !important;
   box-shadow: inset 0 0 0 2px var(--color-accent) !important;
 }
 
@@ -79,11 +106,11 @@ body {
 
 .text-slate-500,
 .text-slate-600,
+.text-slate-700,
 .text-slate-800,
 .text-slate-900 {
   color: var(--color-text-primary) !important;
 }
-
 /* ===== Borders / dividers ===== */
 
 .border-slate-200,
@@ -95,6 +122,24 @@ body {
 .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--color-border) !important;
 }
+
+/* ===== Status/ActionType badges ===== */
+
+.bg-emerald-50 { background-color: var(--badge-success-bg) !important; }
+.text-emerald-700 { color: var(--badge-success-text) !important; }
+.ring-emerald-600\/20 { --tw-ring-color: var(--badge-success-ring) !important; }
+
+.bg-rose-50 { background-color: var(--badge-danger-bg) !important; }
+.text-rose-700 { color: var(--badge-danger-text) !important; }
+.ring-rose-600\/20 { --tw-ring-color: var(--badge-danger-ring) !important; }
+
+.bg-amber-50 { background-color: var(--badge-warning-bg) !important; }
+.text-amber-700 { color: var(--badge-warning-text) !important; }
+.ring-amber-600\/20 { --tw-ring-color: var(--badge-warning-ring) !important; }
+
+.bg-sky-50 { background-color: var(--badge-info-bg) !important; }
+.text-sky-700 { color: var(--badge-info-text) !important; }
+.ring-sky-600\/20 { --tw-ring-color: var(--badge-info-ring) !important; }
 
 /* ===== Focus ring ===== */
 
