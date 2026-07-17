@@ -194,8 +194,8 @@ public class ADUserRepository : IADUserRepository
             "Office" => descending ? query.OrderByDescending(u => u.Office) : query.OrderBy(u => u.Office),
             "Manager" => descending ? query.OrderByDescending(u => u.Manager) : query.OrderBy(u => u.Manager),
             "Status" => descending
-                ? query.OrderByDescending(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Error" ? 3 : 4)
-                : query.OrderBy(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Error" ? 3 : 4),
+                 ? query.OrderByDescending(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Invalid" ? 3 : u.Status == "Error" ? 4 : 5)
+                 : query.OrderBy(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Invalid" ? 3 : u.Status == "Error" ? 4 : 5),
             _ => descending ? query.OrderByDescending(u => u.CreateTime) : query.OrderBy(u => u.CreateTime)
         };
 
@@ -212,8 +212,8 @@ public class ADUserRepository : IADUserRepository
             "Office" => descending ? query.ThenByDescending(u => u.Office) : query.ThenBy(u => u.Office),
             "Manager" => descending ? query.ThenByDescending(u => u.Manager) : query.ThenBy(u => u.Manager),
             "Status" => descending
-                ? query.ThenByDescending(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Error" ? 3 : 4)
-                : query.ThenBy(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Error" ? 3 : 4),
+                 ? query.ThenByDescending(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Invalid" ? 3 : u.Status == "Error" ? 4 : 5)
+                 : query.ThenBy(u => u.Status == "New" ? 1 : u.Status == "Completed" ? 2 : u.Status == "Invalid" ? 3 : u.Status == "Error" ? 4 : 5),
             _ => descending ? query.ThenByDescending(u => u.CreateTime) : query.ThenBy(u => u.CreateTime)
         };
 }

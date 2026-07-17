@@ -33,6 +33,7 @@ const ACTION_TYPE_OPTIONS = [
 const STATUS_OPTIONS = [
   { value: "New", label: "New" },
   { value: "Completed", label: "Completed" },
+  { value: "Invalid", label: "Invalid" },
   { value: "Error", label: "Error" },
 ];
 

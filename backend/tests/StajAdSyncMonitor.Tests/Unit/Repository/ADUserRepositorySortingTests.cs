@@ -131,12 +131,13 @@ public class ADUserRepositorySortingTests
     [Fact]
     public async Task GetAsync_SortByStatus_UsesWorkflowOrderNotAlphabetical()
     {
-        // Workflow order ascending: New -> Completed -> Error
-        // (alphabetical would be Completed -> Error -> New, which is wrong here)
+        // Workflow order ascending: New -> Completed -> Invalid -> Error
+        // (alphabetical would be Completed -> Error -> Invalid -> New, which is wrong)
         await using var db = CreateContext();
         db.ADUsers.AddRange(
             BuildUser(name: "ErrorUser", status: "Error"),
             BuildUser(name: "NewUser", status: "New"),
+            BuildUser(name: "InvalidUser", status: "Invalid"),
             BuildUser(name: "CompletedUser", status: "Completed"));
         await db.SaveChangesAsync();
 
@@ -148,7 +149,7 @@ public class ADUserRepositorySortingTests
             PageSize = 50,
         });
 
-        Assert.Equal(["NewUser", "CompletedUser", "ErrorUser"], result.Items.Select(u => u.Name));
+        Assert.Equal(["NewUser", "CompletedUser", "InvalidUser", "ErrorUser"], result.Items.Select(u => u.Name));
     }
 
     [Fact]
@@ -300,5 +301,48 @@ public class ADUserRepositorySortingTests
         });
 
         Assert.Equal(["Newest", "Oldest"], result.Items.Select(u => u.Name));
+    }
+    [Fact]
+    public async Task GetAsync_SortByStatus_Descending_ReversesWorkflowOrder()
+    {
+        await using var db = CreateContext();
+        db.ADUsers.AddRange(
+            BuildUser(name: "NewUser", status: "New"),
+            BuildUser(name: "ErrorUser", status: "Error"),
+            BuildUser(name: "InvalidUser", status: "Invalid"),
+            BuildUser(name: "CompletedUser", status: "Completed"));
+        await db.SaveChangesAsync();
+
+        var repository = new ADUserRepository(db);
+        var result = await repository.GetAsync(new ADUserQueryParameters
+        {
+            SortBy = "Status",
+            SortDirection = "desc",
+            PageSize = 50,
+        });
+
+        Assert.Equal(["ErrorUser", "InvalidUser", "CompletedUser", "NewUser"], result.Items.Select(u => u.Name));
+    }
+
+    [Fact]
+    public async Task GetAsync_SortByStatus_UnknownStatusRanksLast()
+    {
+        await using var db = CreateContext();
+        db.ADUsers.AddRange(
+            BuildUser(name: "PendingUser", status: "Pending"),
+            BuildUser(name: "InvalidUser", status: "Invalid"),
+            BuildUser(name: "NewUser", status: "New"));
+        await db.SaveChangesAsync();
+
+        var repository = new ADUserRepository(db);
+        var result = await repository.GetAsync(new ADUserQueryParameters
+        {
+            SortBy = "Status",
+            SortDirection = "asc",
+            PageSize = 50,
+        });
+
+        // Anything outside the four known statuses ranks last.
+        Assert.Equal(["NewUser", "InvalidUser", "PendingUser"], result.Items.Select(u => u.Name));
     }
 }
