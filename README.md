@@ -17,7 +17,7 @@ Projenin **asıl amacı**: `StajAdSyncMonitor.Api` içindeki `appsettings.json`'
   - Global `search` (birden çok alanda birden arama)
   - `name` / `surName` (yalnızca harf — Türkçe karakter desteği: `çğıöşü…`)
   - `employeeNumber` (yalnızca sayısal)
-  - `actionType` (Insert / Delete / Modify) ve `status` (New / Completed / Error)
+  - `actionType` (Insert / Delete / Modify) ve `status` (New / Completed / Invalid / Error)
   - **Tarih aralığı preset'leri**: Son 1 gün / 1 hafta / 1 ay / 3 ay / 6 ay / 1 yıl / Tüm zamanlar (varsayılan: **Son 1 hafta**)
 - **Sıralama** — tablo kolon başlığına tıklayarak; tek alan üzerinde artan/azalan (`CreateTime`, `Name`, `SurName`)
 - **Pagination** — URL route `/adusers/:page` (varsayılan sayfa boyutu **30**; seçenekler 10 / 25 / 30 / 50 / **100**)
@@ -39,9 +39,10 @@ Tablodaki iki anahtar alanın anlamı:
 | | `M` | MODIFY — kullanıcı bilgisi güncellendi |
 | **Status** | `New` | Kayıt yeni oluşturuldu, işlenmeyi bekliyor |
 | | `Completed` | Senkronizasyon başarıyla tamamlandı |
+| | `Invalid` | Kayıt işlendi ancak veri geçersiz |
 | | `Error` | Senkronizasyon sırasında hata oluştu |
 
-> Sıralamada Status önceliği: `New` → `Completed` → `Error`.
+> Sıralamada Status önceliği: `New` → `Completed` → `Invalid` → `Error`.
 
 ---
 
@@ -128,7 +129,7 @@ Base URL (Development): `http://localhost:5063/api/v1` — bu, `dotnet run` ile 
 | `surName` | string | — | Soyada göre (`Contains`) |
 | `employeeNumber` | string | — | Sicil numarasına göre (`Contains`) |
 | `actionType` | string | — | `I` \| `D` \| `M` |
-| `status` | string | — | `New` \| `Completed` \| `Error` (`All` → filtre uygulanmaz) |
+| `status` | string | — | `New` \| `Completed` \| `Invalid` \| `Error` (`All` → filtre uygulanmaz) |
 | `createTimeFrom` | ISO datetime | — | Başlangıç tarihi (dahil) |
 | `createTimeTo` | ISO datetime | — | Bitiş tarihi (dahil) |
 | `sort` | string | — | Sıralama: `Field:dir` (örn. `CreateTime:desc`). UI'da kolon başlığına tıklayınca bu parametre yazılır |
@@ -262,12 +263,25 @@ curl http://localhost:5063/api/v1/health
 # → {"status":"ok", ...}
 ```
 
-### 5) Frontend'i çalıştırın
+### 5) Uygulamayı çalıştırın
 
+**İkisini birden başlatmak (önerilen):**
 ```powershell
-cd frontend
-npm install
+# Repo kökünden — backend ve frontend aynı anda kalkar
+cd AdSyncMonitor
 npm start
+```
+
+**Ayrı ayrı çalıştırmak:**
+```powershell
+# Backend
+cd backend\src\StajAdSyncMonitor.Api
+dotnet run
+
+# Frontend (ayrı terminal)
+cd frontend
+npm install   # ilk kez
+npm run dev
 ```
 
 Uygulama `http://localhost:5173` üzerinde açılır ve **varsayılan olarak** API'yi `http://localhost:5063/api/v1` üzerinden çağırır (bkz. [`src/api/client.js`](frontend/src/api/client.js)). Backend'i bu adreste çalıştırdıysanız **ekstra yapılandırmaya gerek yoktur.**
